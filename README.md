@@ -5,6 +5,7 @@
 [![Dependencies](https://img.shields.io/badge/dependencies-0%20%C2%B7%20Web%20Crypto%20native-2ea043?style=flat-square)](packages/core/aegis-receipt.mjs)
 [![EU AI Act](https://img.shields.io/badge/Supports%20EU%20AI%20Act-Art.%2012%20%26%2014%20Record--Keeping%20Obligations-6f42c1?style=flat-square)](#compliance-mapping)
 [![Live verifier](https://img.shields.io/badge/live%20verifier-zopair.github.io%2FAEGIS--Evidence-d4af37?style=flat-square)](https://zopair.github.io/AEGIS-Evidence/)
+[![AEGIS-Evidence MCP server – quality and maintenance score on Glama](https://glama.ai/mcp/servers/zopair/AEGIS-Evidence/badges/score.svg)](https://glama.ai/mcp/servers/zopair/AEGIS-Evidence)
 
 **Cryptographic Execution Receipts & Deterministic State Integrity for AI Agents.**
 
@@ -143,7 +144,8 @@ printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
 ```
 
 The real stdio transcript from a local run, including chain verification and a live RFC 3161 anchor, is in
-[`docs/MCP-SERVER.md`](docs/MCP-SERVER.md).
+[`docs/MCP-SERVER.md`](docs/MCP-SERVER.md). The server is listed on Glama:
+<https://glama.ai/mcp/servers/zopair/AEGIS-Evidence>.
 
 ## Drop-in Integrations for Popular MCP Servers
 
