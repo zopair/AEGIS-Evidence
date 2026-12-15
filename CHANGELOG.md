@@ -1,0 +1,73 @@
+# Changelog
+
+All notable changes to AEGIS-Evidence are recorded here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html). The protocol version (`AEP v0.1`) and the package
+version (`0.1.0`) move together for now.
+
+## [0.1.0] — 2026-12-15
+
+The first public specification and reference implementation of cryptographic execution receipts for AI agents.
+
+### Added
+
+**Specification**
+
+- `spec/AEP-v0.1.md` — normative specification of AEP v0.1: the receipt object and its eight signed fields,
+  canonical serialization rules, SHA-256 hashing, ECDSA P-256 signing (raw `r‖s`, base64url), chain
+  construction from `GENESIS`, the `compactProof` transport field (gzip + base64url), the verification
+  algorithm with stop-at-first-failure semantics, the chain-document format, `#proof=` links, the threat
+  model, conformance levels and versioning rules.
+- `schema/receipt.schema.json` — JSON Schema, Draft 2020-12, for a receipt and for the chain document.
+
+**Core**
+
+- `packages/core/aegis-receipt.mjs` — 188 lines, zero dependencies, Web Crypto only, browser and Node 20+.
+  Exports `generateAgentKeys`, `createReceiptSigner`, `wrapTool(toolName, fn, signer)`, `canonical`,
+  `sha256Hex`, `packProof` / `unpackProof`, `receiptBody` and `receiptHash`. `wrapTool` wraps any existing
+  tool without changing its signature, emitting a signed receipt chained to the previous one, with the
+  tool's input and output reduced to SHA-256 hashes.
+
+**Verifier**
+
+- `packages/verifier/verify-cli.mjs` — standalone verifier, usable from the terminal or as a module.
+  Checks field shape, sequence, every signature, every `compactProof` and every chain link; stops at the
+  first failure and reports the exact position. Exit codes: `0` VALID, `1` TAMPER DETECTED, `2` usage or
+  I/O error. `--json` for machine output, `--expect-head` to detect a truncated or extended tail against an
+  anchored head hash.
+
+**Integrations**
+
+- `integrations/mcp-middleware-example.mjs` — a working, zero-dependency MCP server over stdio where every
+  `tools/call` result carries its signed receipt in `_meta`, plus the same pattern for any tool-calling agent.
+
+**Public verifier**
+
+- `docs/index.html` — single-file playground and verifier: run a four-step demo agent, tamper with step 2 and
+  watch the verifier name it, import or paste a chain, export a chain, and share a `#proof=` link that
+  verifies on load with no backend, no network calls and no telemetry.
+- `docs/proof/index.html` — a fixed proof snapshot: one real exported chain embedded and verified on load,
+  for links that need to be short.
+- `docs/LAUNCH-KIT.md` — pull-request, Show HN and LinkedIn copy, with the honest limits kept in.
+
+**Tests**
+
+- `tests/e2e-audit.test.mjs` — 10 tests: non-extractable P-256 keys, a four-step chain, zero payload leakage,
+  VALID 4/4, a one-character tamper rejected at step 2, the same outcomes through the real CLI process, a
+  removed middle receipt, a foreign key, canonical-form stability, and anchored truncation detection.
+- `tests/browser-audit.test.mjs` — headless Chromium audit of the playground over the DevTools protocol with
+  no extra packages: signing, export, `#proof=` verification and tamper detection, with zero console errors.
+
+**Repository**
+
+- README, MIT license, CI pipeline template (`docs/ci-template.yml`), SECURITY, CONTRIBUTING and this
+  changelog.
+
+### Known limitations
+
+- A bare chain cannot detect truncation of its tail; `--expect-head` anchors it.
+- Timestamps are the agent's clock; RFC 3161 anchoring is planned for v0.2.
+- Key rotation, revocation and multi-signer quorums are not in v0.1.
+- Receipts are pseudonymous, not anonymous: a hash of a low-entropy input can be confirmed by guessing.
+
+[0.1.0]: https://github.com/zopair/AEGIS-Evidence/releases/tag/v0.1.0
