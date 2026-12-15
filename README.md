@@ -145,6 +145,48 @@ printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
 The real stdio transcript from a local run, including chain verification and a live RFC 3161 anchor, is in
 [`docs/MCP-SERVER.md`](docs/MCP-SERVER.md).
 
+## Drop-in Integrations for Popular MCP Servers
+
+Three adapters ship in `integrations/`. Each one wraps the tools an existing MCP server already exposes, so
+the server keeps working and every call starts emitting a receipt. Each file runs standalone against a real
+local target, so you can see the receipts before you wire anything.
+
+| Adapter | Wraps | Real target the demo uses |
+| --- | --- | --- |
+| `integrations/mcp-filesystem-audit.mjs` | `read_file`, `write_file`, `list_directory` | a temp directory it creates, writes, reads and lists |
+| `integrations/mcp-postgres-sqlite-audit.mjs` | `db_query`, `db_execute` | a real SQLite file created with `node:sqlite` |
+| `integrations/mcp-fetch-browser-audit.mjs` | `fetch_url`, `browser_navigate` | live HTTPS fetches of example.com and the AEP proof page |
+
+```bash
+node integrations/mcp-filesystem-audit.mjs
+node integrations/mcp-postgres-sqlite-audit.mjs
+node integrations/mcp-fetch-browser-audit.mjs
+```
+
+Wiring one into a server you already run is two lines:
+
+```js
+import { aepFilesystemTools } from './integrations/mcp-filesystem-audit.mjs';
+
+const { tools } = aepFilesystemTools(signer, { root: '/srv/workspace' });
+server.tool('read_file', tools.read_file);
+```
+
+The database adapter takes any driver. Postgres with the `pg` package you already have:
+
+```js
+const { tools } = aepSqlTools(signer, {
+  execute: (sql, params) => client.query(sql, params).then((r) => r.rows),
+  engine: 'postgres',
+});
+```
+
+The browser adapter takes a Playwright or Puppeteer page: `aepWebTools(signer, { page })`. Without a page
+object `browser_navigate` refuses to run rather than pretend, and `fetch_url` still works on its own.
+
+What lands in the receipt, per call: the tool name, the SHA-256 of the input, the SHA-256 of the output, and
+the previous receipt's hash. File contents, SQL result rows and page bodies are hashed and never stored.
+
 ## Receipt anatomy
 
 | Field | Type | Meaning |

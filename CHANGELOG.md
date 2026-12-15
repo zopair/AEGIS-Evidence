@@ -17,7 +17,10 @@ version (`0.1.0`) move together for now.
   rejects an unsigned key change.
 - `tests/e2e-anchor-rotation.test.mjs`: 7 tests covering anchoring, rotation, tampering after rotation,
   unsigned key changes and forged certificates.
-- `docs/MCP-SERVER.md`, `docs/GLAMA-LISTING.md`.
+- `docs/MCP-SERVER.md`, `docs/GLAMA-LISTING.md`, `docs/PUBLISH-NPM.md`.
+- Three drop-in MCP integration adapters, each runnable against a real local target:
+  `integrations/mcp-filesystem-audit.mjs` (temp directory), `integrations/mcp-postgres-sqlite-audit.mjs`
+  (real SQLite file via `node:sqlite`), `integrations/mcp-fetch-browser-audit.mjs` (live HTTPS fetch).
 
 ### Changed
 - `createReceiptSigner()` accepts optional `head` and `seq`, so a rotated key continues the existing chain.
