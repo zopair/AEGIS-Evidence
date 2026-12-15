@@ -19,10 +19,29 @@ Card variant, also offered there:
 The score badge is in `README.md` already. This satisfies the awesome-mcp-servers check, which looks for a line
 containing both `glama.ai/mcp/servers/` and `/badges/score.svg`.
 
-**Still pending on the listing itself:** as of 2026-12-16 00:02 the page shows "README.md not found" and "No
-schema history has been recorded yet", so Glama's build and tool-introspection pass has not completed. Categories
-are also unset. Both are edited at Admin → Listing (and Admin → Dockerfile if the inferred build fails); a
-Dockerfile is the likely fix if the introspection stays empty.
+**Build and introspection: fixed and passing.** Glama's first inferred build failed: it generated
+`pnpm install` + `pnpm run build` and started the server with
+`mcp-proxy -- node ./packages/verifier/verify-cli.mjs`, which is the verifier CLI, not the MCP server, so the
+tool list came back empty. In Admin → Dockerfile the values were replaced with:
+
+```json
+[ 'node --check bin/aegis-mcp-server.mjs' ]
+```
+
+for the build steps and
+
+```json
+[ 'mcp-proxy', '--', 'node', './bin/aegis-mcp-server.mjs' ]
+```
+
+for the CMD. The build test then succeeded: its log shows `aegis-evidence MCP server ready · 3 tools` and the
+full `tools/list` payload. The public Schema tab now lists `aegis_sign_step`, `aegis_verify_chain` and
+`aegis_anchor_head` with their input schemas, the capability set is `tools: {}`, and the Discovery score went
+from 8% to 25%.
+
+**Still open on the listing:** no release has been created from the successful build yet ("Build & Release" on
+the same admin page), and Glama's own category picker shows Agent Security and Security — the three we tried to
+set by hand did not persist, so what is displayed comes from Glama's analysis.
 
 The rest of this file is the copy-paste kit used for the submission, kept for edits and for the PR text.
 
