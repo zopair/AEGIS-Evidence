@@ -3,7 +3,7 @@
 [![Spec](https://img.shields.io/badge/spec-AEP%20v0.1.0-d4af37?style=flat-square)](spec/AEP-v0.1.md)
 [![License](https://img.shields.io/badge/license-MIT-d4af37?style=flat-square)](LICENSE)
 [![Dependencies](https://img.shields.io/badge/dependencies-0%20%C2%B7%20Web%20Crypto%20native-2ea043?style=flat-square)](packages/core/aegis-receipt.mjs)
-[![EU AI Act](https://img.shields.io/badge/EU%20AI%20Act-Art.%2012%20%26%2014%20ready-6f42c1?style=flat-square)](#compliance-mapping)
+[![EU AI Act](https://img.shields.io/badge/Supports%20EU%20AI%20Act-Art.%2012%20%26%2014%20Record--Keeping%20Obligations-6f42c1?style=flat-square)](#compliance-mapping)
 [![Live verifier](https://img.shields.io/badge/live%20verifier-zopair.github.io%2FAEGIS--Evidence-d4af37?style=flat-square)](https://zopair.github.io/AEGIS-Evidence/)
 
 **Cryptographic Execution Receipts & Deterministic State Integrity for AI Agents.**
@@ -16,6 +16,9 @@ history breaks verification at that exact step. Receipts carry hashes, never pay
 - JSON Schema: [`schema/receipt.schema.json`](schema/receipt.schema.json)
 - Live verifier and playground: **https://zopair.github.io/AEGIS-Evidence/**
 - License: MIT © 2026 Aly Hussein Zopair
+
+**Supports EU AI Act Art. 12 & 14 Record-Keeping Obligations** — automatically generated, tamper-evident
+records of every agent event (Art. 12), independently verifiable by a human reviewer without vendor access (Art. 14).
 
 ---
 
@@ -82,6 +85,66 @@ const executePayment = wrapTool('execute_payment', executePaymentImpl, signer); 
 Import from `packages/core/aegis-receipt.mjs`. Zero dependencies, Web Crypto only, runs unchanged in the
 browser and in Node 20+.
 
+## MCP server
+
+`bin/aegis-mcp-server.mjs` is a standalone Model Context Protocol server over stdio. Zero dependencies, no
+install step, no network unless you ask for a timestamp. It signs MCP tool calls and verifies chains from the
+client you already use.
+
+| Tool | What it does |
+| --- | --- |
+| `aegis_sign_step` | signs one agent step and chains the receipt to the previous one; input and output are hashed, never stored |
+| `aegis_verify_chain` | verifies every signature, every chain link and an optional `expectHead` anchor, and names the exact failing step |
+| `aegis_anchor_head` | pins the current head outside the chain: append-only witness file, or a free RFC 3161 timestamp |
+
+### Claude Desktop
+
+Add this to `claude_desktop_config.json` (`~/Library/Application Support/Claude/` on macOS,
+`%APPDATA%\Claude\` on Windows):
+
+```json
+{
+  "mcpServers": {
+    "aegis-evidence": {
+      "command": "node",
+      "args": ["/absolute/path/to/AEGIS-Evidence/bin/aegis-mcp-server.mjs"],
+      "env": {
+        "AEGIS_AGENT_ID": "ops-desk-01",
+        "AEGIS_ANCHOR_FILE": "/absolute/path/to/witness.log"
+      }
+    }
+  }
+}
+```
+
+Restart Claude Desktop and the three tools appear in the tools menu. Once the package is published,
+`"command": "npx"` with `"args": ["-y", "@zopair/aegis-evidence", "aegis-mcp-server"]` replaces the absolute path.
+
+### Cursor
+
+`.cursor/mcp.json` in the project, or `~/.cursor/mcp.json` globally:
+
+```json
+{
+  "mcpServers": {
+    "aegis-evidence": {
+      "command": "node",
+      "args": ["/absolute/path/to/AEGIS-Evidence/bin/aegis-mcp-server.mjs"]
+    }
+  }
+}
+```
+
+### Try it without a client
+
+```bash
+printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
+  '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' | node bin/aegis-mcp-server.mjs
+```
+
+The real stdio transcript from a local run, including chain verification and a live RFC 3161 anchor, is in
+[`docs/MCP-SERVER.md`](docs/MCP-SERVER.md).
+
 ## Receipt anatomy
 
 | Field | Type | Meaning |
@@ -130,6 +193,37 @@ RESULT: INVALID — TAMPER DETECTED at step 2 (1/4 verified before the break)
 Exit code `0` is VALID, `1` is TAMPER DETECTED, `2` is a usage or read error — so a CI job or a
 pre-deployment gate can fail on evidence alone. `verifyChain()` is also exported as a module.
 
+## Anchoring and key rotation
+
+A bare chain cannot see its own tail being truncated, and a key that never changes is a key that can only
+leak. Two modules close those gaps.
+
+**Anchor the head** (`packages/core/anchor.mjs`):
+
+```js
+import { createFileAnchor, createRfc3161Anchor } from './packages/core/anchor.mjs';
+
+const anchor = createFileAnchor({ path: '/var/aep/witness.log', label: 'ops-desk-01' });
+const ref = await anchor.anchor(signer.head(), { note: 'before deploy' });
+// later, from a copy of the chain: pass expectHead: ref.head to the verifier
+```
+
+`createRfc3161Anchor()` posts the head to a free RFC 3161 timestamp authority (default `freetsa.org`, no
+account, no credential) and records the returned token. Both backends were run live on 2026-12-15: the file
+anchor appended and verified, and the authority returned `granted: true` with a 957-byte token.
+
+**Rotate the key without breaking the chain** (`packages/core/rotation.mjs`):
+
+```js
+const cert = await createRotationCertificate({ oldSigner, newPublicKey: next.publicKey, reason: '90-day rotation' });
+const signer = await createRotatedSigner({ certificate: cert, privateKey: next.privateKey, publicKey: next.publicKey });
+// signer.head() === cert.prevReceiptHash — same chain, new key
+const result = await verifyChainWithRotation(receipts, cert.oldPublicKeyJwk, [cert]);
+```
+
+The certificate is signed by the outgoing key and pins the head and sequence number it hands over. A key
+change with no certificate, or with a certificate that does not verify, fails exactly like a forgery.
+
 ## AEP versus traditional logging
 
 | Dimension | Traditional agent logging | AEP receipt chain |
@@ -150,22 +244,22 @@ Honesty is part of the design:
 - It does not prove the tool's **output was correct**, only that this input produced this output under this tool name.
 - It does not **prevent** an agent from acting. It makes the action auditable afterwards.
 - **Key custody is the root of trust.** A stolen signing key forges receipts; rotate and anchor keys accordingly.
-- **Timestamps are the agent's clock**, not attested time. External timestamp anchoring (RFC 3161) is out of scope for v0.1.
+- **Timestamps are the agent's clock**, not attested time. `createRfc3161Anchor()` pins the head with a free third-party timestamp, but v0.1 records the token and does not verify the CMS signature inside it.
 - **Truncating the tail** of a chain is invisible to a bare verifier — pass an expected head hash (`--expect-head`) or store the head out of band. See §13 of the spec.
 - Failed tool calls emit a receipt whose `outputHash` covers the error message; stack traces are not recorded.
-- Key rotation, revocation lists and multi-signer quorums are v0.2 topics.
+- Key rotation ships in `packages/core/rotation.mjs` (see above). Revocation lists and multi-signer quorums are v0.2 topics.
 
 ## Roadmap (v0.2)
 
-Nothing in this table is implemented in v0.1. The receipt shape is designed to take an additional signature
-set without breaking chains that already exist.
+Two rows below shipped in v0.1.1: RFC 3161 anchoring and key rotation. The rest are still plans. The receipt shape
+is designed to take an additional signature set without breaking chains that already exist.
 
 | Item | Why it matters | State |
 | --- | --- | --- |
-| RFC 3161 external timestamp anchoring | receipts carry the agent's own clock. A timestamp authority makes "when" provable by a third party, not just asserted by the agent | planned |
+| RFC 3161 external timestamp anchoring | receipts carry the agent's own clock. A timestamp authority makes "when" provable by a third party, not just asserted by the agent | shipped in v0.1.1 (`packages/core/anchor.mjs`) |
 | Multi-signer quorums | one key per agent is a single point of trust. Requiring k-of-n signatures means one stolen key is not enough to forge evidence | planned |
 | Hybrid post-quantum signatures (ML-DSA) | evidence has a long life, and harvest-now-forge-later applies to it. Dual signatures keep today's chains verifiable while tomorrow's stay safe | research |
-| Key rotation and revocation | a v0.1 chain pins one key for its whole length. Rotation needs a signed hand-off between keys, and revocation needs somewhere to look | planned |
+| Key rotation and revocation | a v0.1 chain pins one key for its whole length. Rotation needs a signed hand-off between keys, and revocation needs somewhere to look | rotation shipped in v0.1.1 (`packages/core/rotation.mjs`); revocation planned |
 
 ## Repository layout
 
@@ -175,18 +269,24 @@ AEGIS-Evidence/
 ├── LICENSE                       MIT, 2026, Aly Hussein Zopair
 ├── spec/AEP-v0.1.md              normative specification
 ├── schema/receipt.schema.json    JSON Schema, Draft 2020-12
-├── packages/core/                aegis-receipt.mjs — wrapTool, signer, hashing (zero deps)
+├── bin/                          aegis-mcp-server.mjs — standalone stdio MCP server (zero deps)
+├── packages/core/                aegis-receipt.mjs — wrapTool, signer, hashing
+│                                 anchor.mjs — file + RFC 3161 head anchoring
+│                                 rotation.mjs — key rotation inside one chain
 ├── packages/verifier/            verify-cli.mjs — CLI + verifyChain() module
 ├── integrations/                 mcp-middleware-example.mjs — MCP server with AEP middleware
 ├── docs/                         index.html — public verifier & playground
+│   ├── MCP-SERVER.md             MCP server setup + real stdio transcript
+│   ├── GLAMA-LISTING.md          listing material for the glama.ai MCP directory
 │   └── ci-template.yml           CI pipeline template (see below)
-└── tests/                        e2e-audit.test.mjs · browser-audit.test.mjs
+└── tests/                        e2e-audit.test.mjs · e2e-anchor-rotation.test.mjs · browser-audit.test.mjs
 ```
 
 ## Tests
 
 ```bash
-node tests/e2e-audit.test.mjs       # chain, tamper detection, CLI, zero-leakage
+node tests/e2e-audit.test.mjs            # chain, tamper detection, CLI, zero-leakage
+node tests/e2e-anchor-rotation.test.mjs  # anchoring, key rotation, forged hand-offs
 node tests/browser-audit.test.mjs   # docs/index.html in headless Chromium (needs Chrome)
 ```
 
@@ -203,7 +303,7 @@ mkdir -p .github/workflows && cp docs/ci-template.yml .github/workflows/aegis-ci
 ## Compliance mapping
 
 AEP is evidence infrastructure, not a certification. Used as designed it produces the kind of artefact these
-frameworks ask for:
+frameworks ask for. **Supports EU AI Act Art. 12 & 14 Record-Keeping Obligations.**
 
 | Framework | Clause | How AEP helps |
 | --- | --- | --- |

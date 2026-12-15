@@ -1,7 +1,7 @@
 {
   "name": "@zopair/aegis-evidence",
-  "version": "0.1.0",
-  "description": "AEGIS-Evidence Protocol (AEP v0.1): zero-dependency cryptographic execution receipts and deterministic state integrity for autonomous AI agents.",
+  "version": "0.1.1",
+  "description": "AEGIS-Evidence Protocol (AEP v0.1): zero-dependency cryptographic execution receipts for autonomous AI agents. Supports EU AI Act Art. 12 & 14 Record-Keeping Obligations.",
   "keywords": [
     "ai-agents",
     "agent-verification",
@@ -18,17 +18,25 @@
   "type": "module",
   "exports": {
     "./core": "./packages/core/aegis-receipt.mjs",
+    "./anchor": "./packages/core/anchor.mjs",
+    "./rotation": "./packages/core/rotation.mjs",
     "./verifier": "./packages/verifier/verify-cli.mjs",
+    "./mcp": "./bin/aegis-mcp-server.mjs",
     "./package.json": "./package.json"
   },
   "bin": {
-    "aegis-verify": "./packages/verifier/verify-cli.mjs"
+    "aegis-verify": "./packages/verifier/verify-cli.mjs",
+    "aegis-mcp-server": "./bin/aegis-mcp-server.mjs"
   },
   "files": [
+    "bin/aegis-mcp-server.mjs",
     "packages/core/aegis-receipt.mjs",
+    "packages/core/anchor.mjs",
+    "packages/core/rotation.mjs",
     "packages/verifier/verify-cli.mjs",
     "spec/AEP-v0.1.md",
     "schema/receipt.schema.json",
+    "docs/MCP-SERVER.md",
     "README.md",
     "LICENSE",
     "CHANGELOG.md"
@@ -37,8 +45,9 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "node tests/e2e-audit.test.mjs",
-    "test:browser": "node tests/browser-audit.test.mjs"
+    "test": "node tests/e2e-audit.test.mjs && node tests/e2e-anchor-rotation.test.mjs",
+    "test:browser": "node tests/browser-audit.test.mjs",
+    "mcp": "node bin/aegis-mcp-server.mjs"
   },
   "repository": {
     "type": "git",

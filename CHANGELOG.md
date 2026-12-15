@@ -5,6 +5,24 @@ All notable changes to AEGIS-Evidence are recorded here. The format follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The protocol version (`AEP v0.1`) and the package
 version (`0.1.0`) move together for now.
 
+## [0.1.1] — 2026-12-15
+
+### Added
+- `bin/aegis-mcp-server.mjs`: standalone stdio MCP server with `aegis_sign_step`, `aegis_verify_chain` and
+  `aegis_anchor_head`. Zero dependencies. Tested over real stdio; transcript in `docs/MCP-SERVER.md`.
+- `packages/core/anchor.mjs`: chain-head anchoring with an append-only witness file and a free RFC 3161
+  timestamp authority. Both backends run live.
+- `packages/core/rotation.mjs`: key rotation inside one chain. The outgoing key signs a rotation certificate
+  that pins the head and sequence number it hands over; `verifyChainWithRotation()` follows the hand-off and
+  rejects an unsigned key change.
+- `tests/e2e-anchor-rotation.test.mjs`: 7 tests covering anchoring, rotation, tampering after rotation,
+  unsigned key changes and forged certificates.
+- `docs/MCP-SERVER.md`, `docs/GLAMA-LISTING.md`.
+
+### Changed
+- `createReceiptSigner()` accepts optional `head` and `seq`, so a rotated key continues the existing chain.
+- Wording: "Supports EU AI Act Art. 12 & 14 Record-Keeping Obligations" replaces the earlier "Art. 12 & 14 ready".
+
 ## [0.1.0] — 2026-12-15
 
 The first public specification and reference implementation of cryptographic execution receipts for AI agents.
