@@ -9,6 +9,7 @@
  * (c) 2026 Aly Hussein Zopair — MIT
  */
 
+import { realpathSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
@@ -20,7 +21,7 @@ import { createFileAnchor, createRfc3161Anchor } from '../packages/core/anchor.m
 import { verifyChain } from '../packages/verifier/verify-cli.mjs';
 
 const PROTOCOL_VERSION = '2024-11-05';
-const SERVER_INFO = { name: 'aegis-evidence', version: '0.2.0' };
+const SERVER_INFO = { name: 'aegis-evidence', version: '0.2.2' };
 
 const TOOLS = [
   {
@@ -198,6 +199,17 @@ async function main() {
   }
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) await main();
+// Run when executed directly or through a bin symlink (npx, node_modules/.bin, npm -g).
+// A plain string comparison fails through a symlink, which is how every installed
+// invocation reaches this file, so compare real paths.
+const invokedDirectly = (() => {
+  if (!process.argv[1]) return false;
+  try {
+    return realpathSync(process.argv[1]) === realpathSync(new URL(import.meta.url));
+  } catch {
+    return false;
+  }
+})();
+if (invokedDirectly) await main();
 
 export { handle, TOOLS, state };
