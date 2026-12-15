@@ -20,7 +20,7 @@ import { createFileAnchor, createRfc3161Anchor } from '../packages/core/anchor.m
 import { verifyChain } from '../packages/verifier/verify-cli.mjs';
 
 const PROTOCOL_VERSION = '2024-11-05';
-const SERVER_INFO = { name: 'aegis-evidence', version: '0.1.1' };
+const SERVER_INFO = { name: 'aegis-evidence', version: '0.2.0' };
 
 const TOOLS = [
   {
