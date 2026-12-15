@@ -56,8 +56,8 @@ jobs:
       - name: Core library stays dependency-free and under 200 lines
         run: |
           set -e
-          test ! -f packages/core/package.json && echo "no package.json in core: ok"
-          test ! -f package.json && echo "repository has no runtime dependencies: ok"
+          node -e "const p=require('./package.json'); const n=Object.keys(p.dependencies||{}).length+Object.keys(p.devDependencies||{}).length; if(n){console.error('runtime dependencies found: '+n); process.exit(1)} console.log('zero runtime dependencies: ok')"
+          test ! -f packages/core/package.json && echo "no package.json inside packages/core: ok"
           lines=$(wc -l < packages/core/aegis-receipt.mjs)
           echo "core lines: $lines"
           test "$lines" -lt 200
