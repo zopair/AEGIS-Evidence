@@ -1,5 +1,11 @@
 # AEGIS-Evidence Protocol (AEP) v0.1
 
+[![Spec](https://img.shields.io/badge/spec-AEP%20v0.1.0-d4af37?style=flat-square)](spec/AEP-v0.1.md)
+[![License](https://img.shields.io/badge/license-MIT-d4af37?style=flat-square)](LICENSE)
+[![Dependencies](https://img.shields.io/badge/dependencies-0%20%C2%B7%20Web%20Crypto%20native-2ea043?style=flat-square)](packages/core/aegis-receipt.mjs)
+[![EU AI Act](https://img.shields.io/badge/EU%20AI%20Act-Art.%2012%20%26%2014%20ready-6f42c1?style=flat-square)](#compliance-mapping)
+[![Live verifier](https://img.shields.io/badge/live%20verifier-zopair.github.io%2FAEGIS--Evidence-d4af37?style=flat-square)](https://zopair.github.io/AEGIS-Evidence/)
+
 **Cryptographic Execution Receipts & Deterministic State Integrity for AI Agents.**
 
 AEP is a drop-in middleware and an open evidence standard: every tool call an AI agent makes can emit a
@@ -148,6 +154,18 @@ Honesty is part of the design:
 - **Truncating the tail** of a chain is invisible to a bare verifier — pass an expected head hash (`--expect-head`) or store the head out of band. See §13 of the spec.
 - Failed tool calls emit a receipt whose `outputHash` covers the error message; stack traces are not recorded.
 - Key rotation, revocation lists and multi-signer quorums are v0.2 topics.
+
+## Roadmap (v0.2)
+
+Nothing in this table is implemented in v0.1. The receipt shape is designed to take an additional signature
+set without breaking chains that already exist.
+
+| Item | Why it matters | State |
+| --- | --- | --- |
+| RFC 3161 external timestamp anchoring | receipts carry the agent's own clock. A timestamp authority makes "when" provable by a third party, not just asserted by the agent | planned |
+| Multi-signer quorums | one key per agent is a single point of trust. Requiring k-of-n signatures means one stolen key is not enough to forge evidence | planned |
+| Hybrid post-quantum signatures (ML-DSA) | evidence has a long life, and harvest-now-forge-later applies to it. Dual signatures keep today's chains verifiable while tomorrow's stay safe | research |
+| Key rotation and revocation | a v0.1 chain pins one key for its whole length. Rotation needs a signed hand-off between keys, and revocation needs somewhere to look | planned |
 
 ## Repository layout
 
