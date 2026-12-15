@@ -238,11 +238,23 @@ the base64 TSA token, which is cut for length and marked where it is cut.
 ### witness file
 ```
 
-## What this run proves, and what it does not
+## What this run proves
 
-- Proven: the server speaks MCP over stdio; the three tools are listed and callable; two receipts chain and
-  verify (2/2 VALID); one altered `outputHash` is caught at step 1 with "signature does not match the receipt
-  body"; a wrong `expectHead` sets `anchorMismatch: true`; the file anchor appends a witness line; the RFC 3161
-  authority granted a timestamp and returned a 957-byte token.
-- Not proven: the server does not persist a chain across restarts in v0.1 (each process starts at `GENESIS`),
-  and the RFC 3161 token is recorded but its CMS signature is not verified inside the server.
+- The server speaks MCP over stdio: `initialize`, `tools/list` and `tools/call` all answer.
+- The three tools are listed and callable.
+- Two receipts chain and verify (2/2 VALID).
+- One altered `outputHash` is caught at step 1: "signature does not match the receipt body (fields changed after signing)".
+- A wrong `expectHead` sets `anchorMismatch: true`.
+- The file anchor appends a witness line, and the RFC 3161 authority granted a timestamp and returned a 957-byte token.
+
+## Limits in v0.1 — read before relying on this server
+
+- **The chain does not survive a restart.** Each run starts a fresh chain at `GENESIS` with a new key pair.
+  What carries continuity between runs is the witness file (`AEGIS_ANCHOR_FILE`): it keeps every head that was
+  anchored, so a later verifier can prove which chain existed at which time. Persisting the chain and the key
+  across restarts is a v0.2 item.
+- **The RFC 3161 token is recorded, not verified.** The server stores the token the authority returned and
+  reports `granted`, but v0.1 does not verify the CMS signature inside that token, and neither does the
+  verifier. Treat it as an external record of the head, not as a validated timestamp until that check ships.
+- **Keys are generated in memory per process.** Nothing is written to disk, so a chain from a previous run
+  cannot be continued by a later one without the rotation flow in `packages/core/rotation.mjs`.
