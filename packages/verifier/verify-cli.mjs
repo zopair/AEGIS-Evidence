@@ -71,6 +71,10 @@ export async function verifyChain(receipts, publicKey) {
       : typeof receipt[f] !== 'string'));
     if (wrongType.length) return reject(`wrong type for field(s): ${wrongType.join(', ')}`);
     if (receipt.seq !== step) return reject(`out-of-sequence receipt (seq ${receipt.seq} at position ${step})`);
+    if (receipt.inputSalt !== undefined && receipt.inputSalt !== null
+      && !/^[0-9a-f]{32}$/.test(String(receipt.inputSalt))) {
+      return reject('malformed inputSalt (expected 32 lowercase hex characters)');
+    }
 
     const bytes = bodyBytes(receipt);
 
