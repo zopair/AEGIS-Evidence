@@ -5,6 +5,24 @@ All notable changes to AEGIS-Evidence are recorded here. The format follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The protocol version (`AEP v0.1`) and the package
 version (`0.1.0`) move together for now.
 
+## [0.2.0] — 2026-12-16
+
+Version 0.2.0 marks the MCP release: a standalone stdio server, external timestamp anchoring, key rotation and
+a set of drop-in adapters, on top of the unchanged AEP/0.1 receipt format.
+
+### Added
+- `bin/aegis-mcp-server.mjs`: stdio MCP server with `aegis_sign_step`, `aegis_verify_chain` and
+  `aegis_anchor_head`. Listed on Glama: https://glama.ai/mcp/servers/zopair/AEGIS-Evidence
+- `packages/core/anchor.mjs`: append-only witness file and free RFC 3161 timestamp anchoring.
+- `packages/core/rotation.mjs`: key rotation inside one chain, with a certificate signed by the outgoing key.
+- Four adapters in `integrations/`: filesystem, SQLite/Postgres, fetch/browser, and an Ollama agent audit.
+- `docs/MCP-SERVER.md`, `docs/GLAMA-LISTING.md`, `docs/PUBLISH-NPM.md`, `docs/OLLAMA-AUDIT-DEMO.md`.
+- `Dockerfile` for the server, so registries and CI can build it.
+
+### Tests
+- `tests/e2e-audit.test.mjs`: 10 tests, 10 pass.
+- `tests/e2e-anchor-rotation.test.mjs`: 7 tests, 7 pass.
+
 ## [0.1.1] — 2026-12-15
 
 ### Added

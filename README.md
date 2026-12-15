@@ -118,8 +118,18 @@ Add this to `claude_desktop_config.json` (`~/Library/Application Support/Claude/
 }
 ```
 
-Restart Claude Desktop and the three tools appear in the tools menu. Once the package is published,
-`"command": "npx"` with `"args": ["-y", "@zopair/aegis-evidence", "aegis-mcp-server"]` replaces the absolute path.
+Restart Claude Desktop and the three tools appear in the tools menu.
+
+**Two install forms, and which one works today:**
+
+| Form | Works now? | Command |
+| --- | --- | --- |
+| Direct local run from a clone | yes | `node /absolute/path/to/AEGIS-Evidence/bin/aegis-mcp-server.mjs` |
+| npx from npm | only after `npm publish` | `npx -y @zopair/aegis-evidence aegis-mcp-server` |
+
+The package is **not on npm yet** (`registry.npmjs.org/@zopair/aegis-evidence` returns 404 as of 2026-12-16).
+The npx form below is the target state, not a working command today. `docs/PUBLISH-NPM.md` has the one command
+that changes that.
 
 ### Cursor
 
