@@ -6,6 +6,15 @@ have is an npm credential, and that is the only thing standing in the way.
 
 Nothing here has been run. The repository has no npm token and this environment cannot create one.
 
+## The one command
+
+```bash
+npm publish --access public
+```
+
+Run from the repository root on a machine signed in to the `zopair` npm account. Everything below is the
+detail around that command.
+
 ## Steps
 
 1. Sign in on the machine that will publish (or create a token at npmjs.com → Access Tokens → Granular or

@@ -1,193 +1,138 @@
 # AEGIS-Evidence — launch kit
 
-Copy-paste material for announcing AEP v0.1. Every claim below is limited to what the repository actually
-does today; the honest limits are repeated wherever they matter.
+Final copy-paste texts for the v0.2.0 launch. Every claim is limited to what the repository does today, and
+the install forms are separated by what actually works right now.
 
 - Repository: <https://github.com/zopair/AEGIS-Evidence>
-- Live verifier: <https://zopair.github.io/AEGIS-Evidence/>
+- Playground: <https://zopair.github.io/AEGIS-Evidence/>
+- Live proof page: <https://zopair.github.io/AEGIS-Evidence/proof/>
+- Glama listing: <https://glama.ai/mcp/servers/zopair/AEGIS-Evidence>
 - License: MIT, 2026, Aly Hussein Zopair
 
 ---
 
-## 1. Pull request for "awesome" lists
+## 1. Show HN
 
-Targets: `awesome-mcp-servers`, `awesome-ai-agents`, and similar agent-tooling lists.
-
-### Entry line (add under the closest matching section)
-
-```markdown
-- [AEGIS-Evidence](https://github.com/zopair/AEGIS-Evidence) — Cryptographic execution receipts for AI agents: a zero-dependency `wrapTool()` middleware that signs and chains every tool call (ECDSA P-256, hashes only, no payloads), with a CLI verifier, an MCP middleware example and a browser verifier. MIT.
-```
-
-If the list wants a shorter form:
-
-```markdown
-- [AEGIS-Evidence](https://github.com/zopair/AEGIS-Evidence) — Signed, chained execution receipts for agent tool calls (AEP v0.1, zero dependencies, MIT).
-```
-
-### Pull request body
-
-```markdown
-### What this adds
-
-[AEGIS-Evidence](https://github.com/zopair/AEGIS-Evidence) is an open specification and a small reference
-implementation for **cryptographic execution receipts** for AI agents: every tool call can emit a signed
-receipt, and the receipts chain, so a single altered character anywhere in the history breaks verification at
-that exact step.
-
-### Why it fits this list
-
-- **Drop-in, not a framework.** One call wraps any existing tool: `wrapTool(name, fn, signer)`. The tool keeps
-  its signature and return value; the receipt is the side effect.
-- **MCP-ready.** `integrations/mcp-middleware-example.mjs` is a working zero-dependency MCP server over stdio
-  where every `tools/call` result carries the signed receipt in `_meta`.
-- **Zero dependencies.** `packages/core/aegis-receipt.mjs` is 188 lines, Web Crypto only, and runs unchanged in
-  the browser and in Node 20+.
-- **Verifiable offline.** `packages/verifier/verify-cli.mjs` checks the chain, the signatures and the chain
-  links, names the first broken step, and exits non-zero so it can gate CI.
-- **Public demo.** <https://zopair.github.io/AEGIS-Evidence/> verifies a chain in the browser, including via a
-  `#proof=` link, with no backend and no telemetry.
-- **License.** MIT.
-
-### What it does not do
-
-It does not judge whether a tool's output was correct, it does not prevent an agent from acting, and it does
-not timestamp independently — receipts carry the agent's own clock. A stolen signing key can forge receipts.
-A truncated tail is invisible to a bare verifier; the CLI supports `--expect-head` for anchoring. These limits
-are documented in the README and in §13 of the spec.
-
-### Checks
-
-- `node tests/e2e-audit.test.mjs` — 10/10 passing (chain, tamper detection, CLI exit codes, zero payload leakage)
-- `node tests/browser-audit.test.mjs` — headless Chromium, 0 console errors
-- No runtime dependencies, no build step, no secrets.
-```
-
----
-
-## 2. Show HN
-
-**Title (pick one, all under 80 characters):**
+**Title (exact):**
 
 ```
-Show HN: Signed receipts that prove what an AI agent actually executed
-```
-
-```
-Show HN: AEP – cryptographic audit trail for AI agents, zero dependencies
-```
-
-```
-Show HN: Open protocol for tamper-evident AI agent tool calls
+Show HN: AEGIS-Evidence – Zero-dependency cryptographic execution receipts for AI agents
 ```
 
 **Body:**
 
 ```
-Agent logs are the weakest part of every agent deployment. They are plain text in a store the same system
-can write to, so nothing in them proves the agent ran the tool it says it ran. When an agent moves money,
-sends an email or calls an internal API, the evidence is a mutable log line.
+I built this because of a small annoyance that turned into a bigger one: when an AI agent does something on
+your behalf, the record of what it did is a log line. Whoever can write to that log can rewrite it, and nothing
+in it proves the agent actually ran the tool it claims it ran.
 
-AEP (AEGIS-Evidence Protocol v0.1) is a small open spec plus a reference implementation for the alternative:
-a signed receipt per tool call.
+The usual answer is to ship the whole transcript to some observability service. That is exactly backwards for
+anything sensitive: to prove what happened, you hand over the prompts, the arguments and the results.
 
-The whole integration is three lines:
+AEGIS-Evidence is the opposite trade. Wrap a tool, and every call emits a signed receipt:
 
-    const { privateKey, publicKey } = await generateAgentKeys();
-    const signer = await createReceiptSigner({ agentId: 'ops-desk', privateKey, publicKey });
-    const executePayment = wrapTool('execute_payment', executePaymentImpl, signer);
+  const executePayment = wrapTool('execute_payment', executePaymentImpl, signer);
 
-Each receipt carries the tool name, SHA-256 hashes of the input and output, the hash of the previous receipt,
-a timestamp, an ECDSA P-256 signature and a gzip+base64url copy of the signed body. Payloads never enter the
-receipt, so there is nothing to leak.
+The receipt holds the tool name, the SHA-256 of the input, the SHA-256 of the output, and the hash of the
+previous receipt. The payload never enters it. Chain the receipts and one altered character anywhere in the
+history breaks verification at that exact step, with the verifier naming the position.
 
-Because receipts chain, editing any field breaks that receipt's signature and every link after it. The
-verifier stops at the first bad receipt and tells you the position:
+What is in the repo:
 
-    step 2  TAMPER DETECTED  draft_supplier_email  signature does not match the receipt body
-    RESULT: INVALID — TAMPER DETECTED at step 2
+- A 188-line zero-dependency core on Web Crypto: ECDSA P-256 signatures over SHA-256 hashes. Same file runs in
+  the browser and in Node 20+, no build step, no install.
+- A standalone stdio MCP server with three tools (aegis_sign_step, aegis_verify_chain, aegis_anchor_head), so
+  an agent's MCP tool calls can be signed without changing the tools.
+- RFC 3161 external timestamp anchoring: pin the chain head with a free timestamp authority so "when" is
+  provable by a third party, not just asserted by the agent's own clock.
+- Signed key rotation: the outgoing key signs a certificate that pins the head it hands over, so a new key
+  continues the same chain instead of starting a new one.
+- 17 tests that run with no install step: `node tests/e2e-audit.test.mjs` and
+  `node tests/e2e-anchor-rotation.test.mjs`.
 
-Verification is a single file and runs anywhere: a CLI (`node verify-cli.mjs chain.json`, exit 1 on tamper,
-so it gates CI), or in the browser at the demo page, including through a `#proof=` link that needs no backend.
+What it does not do, because these get asked first: it does not prove a tool's output was correct, it does not
+prevent an agent from acting, a stolen signing key forges receipts, a truncated tail is invisible unless you
+anchor the head, and the RFC 3161 token is recorded but its CMS signature is not verified yet. All of that is
+written down in the README rather than discovered later.
 
-What it is not: it does not prove a tool's output was correct, it does not stop an agent from acting, and the
-timestamps are the agent's own clock, not attested time. Key custody is the root of trust — a stolen key
-forges receipts. Truncating the tail of a chain is invisible unless you anchor the head hash, which the CLI
-supports via `--expect-head`. All of that is written down rather than glossed over.
+Playground, verifies a chain in the browser with no backend: https://zopair.github.io/AEGIS-Evidence/
+A fixed 4-step chain, always valid, to see what the evidence looks like: https://zopair.github.io/AEGIS-Evidence/proof/
+Repo and spec: https://github.com/zopair/AEGIS-Evidence
 
-Why it might matter beyond curiosity: the EU AI Act requires high-risk systems to keep automatically generated
-records over their lifetime (Art. 12) and to be designed for oversight (Art. 14) and robustness (Art. 15). A
-log you can rewrite is weak evidence for any of those. A chain of signed hashes is a cheap place to start.
-
-Zero dependencies, Web Crypto only, 188-line core, MIT. There is a working MCP middleware example (every
-tools/call result carries the receipt in _meta) for anyone wiring this into an MCP server.
-
-Repo: https://github.com/zopair/AEGIS-Evidence
-Live verifier: https://zopair.github.io/AEGIS-Evidence/
-
-I would particularly like criticism on two design choices: signing the canonical body rather than a digest of
-it, and putting the compact proof (gzip of the same body) inside the receipt instead of shipping it beside it.
+MIT, no dependencies, no telemetry, no account.
 ```
 
 ---
 
-## 3. LinkedIn technical announcement
+## 2. LinkedIn follow-up comment
+
+Post as a new comment on the existing AEGIS-Evidence post. Do not edit the original post.
 
 ```
-Most AI agent deployments cannot answer one basic audit question: prove what the agent actually did.
+Follow-up on AEGIS-Evidence, one release later.
 
-Their audit trail is a log file in a store the same system can write to. Anyone with write access can rewrite
-history, and nothing in the log distinguishes a faithful record from a fabricated one. That gap now has a legal
-edge: the EU AI Act asks high-risk systems to keep automatically generated records (Art. 12), design for human
-oversight (Art. 14) and for accuracy and robustness (Art. 15). An editable log is weak evidence for all three.
+It is now listed on Glama, the MCP server registry, with the three tools introspected and running:
+https://glama.ai/mcp/servers/zopair/AEGIS-Evidence
 
-So I published AEGIS-Evidence Protocol v0.1 (AEP), an open, MIT-licensed standard for cryptographic execution
-receipts, with a reference implementation you can drop into an existing agent in three lines:
+What shipped since the first post:
 
-    const signer = await createReceiptSigner({ agentId, privateKey, publicKey });
-    const executePayment = wrapTool('execute_payment', executePaymentImpl, signer);
+- A standalone stdio MCP server, zero dependencies, so an agent's MCP tool calls are signed without touching the
+  tools themselves.
+- RFC 3161 external timestamp anchoring: the chain head is pinned by a free timestamp authority, so "when" is
+  provable by a third party, not just by the agent's own clock.
+- Signed key rotation: the outgoing key signs the hand-off, so a rotated key continues the same chain instead of
+  starting a new one.
+- Four drop-in adapters: filesystem, SQLite/Postgres, fetch/browser, and a local-model agent audit.
+- 17 tests, no install step: node tests/e2e-audit.test.mjs and node tests/e2e-anchor-rotation.test.mjs.
 
-What a receipt holds: the tool name, SHA-256 hashes of input and output, the hash of the previous receipt, a
-timestamp, an ECDSA P-256 signature, and a compact gzip+base64url copy of the signed body. No payloads, so no
-new place for data to leak. Receipts chain, so one altered character breaks verification at that exact step —
-the verifier reports the position, not just "invalid".
+Still true, and still the point: receipts carry SHA-256 hashes, never the payloads, so an audit trail exists
+without retaining prompts, arguments or results.
 
-It runs offline: a CLI verifier (exit code 1 on tamper, so it can gate a pipeline), a browser verifier at the
-link below, and an MCP middleware example where every tools/call result carries its receipt.
+Verify a real chain in the browser, no backend: https://zopair.github.io/AEGIS-Evidence/
+Fixed proof page: https://zopair.github.io/AEGIS-Evidence/proof/
 
-The honest limits are in the README, not buried: it proves what ran, not whether the output was correct; key
-custody is the root of trust; timestamps are the agent's clock; a truncated tail needs an anchored head hash
-(the CLI supports --expect-head).
-
-Zero dependencies. 188-line core. Web Crypto only. Browser and Node 20+.
-
-Repository: https://github.com/zopair/AEGIS-Evidence
-Live verifier: https://zopair.github.io/AEGIS-Evidence/
-Spec: https://github.com/zopair/AEGIS-Evidence/blob/main/spec/AEP-v0.1.md
-
-If you run agents in production, I would like your view on the part that matters most: where would you anchor
-the chain head so an operator cannot quietly truncate it?
-
-#AIAgents #AIGovernance #EUAIAct #MCP #CyberSecurity #OpenSource #Cryptography
+MIT, zero dependencies.
 ```
 
 ---
 
-## 4. Short reply you can paste when someone asks "why not just sign the logs?"
+## 3. Install forms (do not mix these up)
 
-```
-Signing a log line protects that line. It does not protect the sequence: you can delete line 4, or reorder
-lines, and every remaining signature still verifies. AEP links each receipt to the hash of the previous one,
-so deletion, insertion and reordering break the chain at the edit point, and the verifier names the step. The
-gap that remains is truncation of the tail, which no local scheme can detect — that needs the head hash
-anchored somewhere the agent cannot write, which is why the CLI takes --expect-head.
-```
+| Form | Works today? | Command |
+| --- | --- | --- |
+| Local clone | yes | `node /absolute/path/to/AEGIS-Evidence/bin/aegis-mcp-server.mjs` |
+| npm | only after publishing | `npx -y @zopair/aegis-evidence aegis-mcp-server` |
+
+The package is not on npm yet: `registry.npmjs.org/@zopair/aegis-evidence` returns 404 as of 2026-12-16.
+`docs/PUBLISH-NPM.md` holds the single command that fixes that.
 
 ---
 
-## 5. Before you post
+## 4. Appendix — awesome-list entries
 
-- Confirm the live verifier responds: <https://zopair.github.io/AEGIS-Evidence/>
-- Confirm the test output you quote is current: `node tests/e2e-audit.test.mjs`
-- Do not describe AEP as "EU AI Act compliant" or "certified". It produces evidence that supports Art. 12, 14
-  and 15 obligations; compliance is a property of the whole system, not of a library.
+### punkpeye/awesome-mcp-servers (opened as PR #23254)
+
+```markdown
+- [zopair/AEGIS-Evidence](https://github.com/zopair/AEGIS-Evidence) [![AEGIS-Evidence MCP server](https://glama.ai/mcp/servers/zopair/AEGIS-Evidence/badges/score.svg)](https://glama.ai/mcp/servers/zopair/AEGIS-Evidence) 📇 🏠 - Zero-dependency MCP server & protocol emitting ECDSA P-256 signed, SHA-256 hash-chained execution receipts with RFC 3161 anchoring and offline verification.
+```
+
+### e2b-dev/awesome-ai-agents (opened as PR #2348)
+
+```markdown
+## [AEGIS-Evidence Protocol](https://github.com/zopair/AEGIS-Evidence)
+Cryptographic execution receipts for AI agent tool calls
+<details>
+
+### Category
+Infrastructure, Tooling, Auditing
+
+### Description
+- **Signed receipts**: `wrapTool(toolName, fn, signer)` wraps any agent tool; each call emits an ECDSA P-256 receipt over the SHA-256 hashes of its input and output, and payloads never enter the receipt.
+- **Hash chain**: every receipt carries the previous receipt's hash, so one altered character breaks verification at that step and the verifier names the position.
+- **Offline verifier**: CLI (exits non-zero on tamper) plus a browser verifier and `#proof=` links, no backend.
+
+### Links
+- [GitHub](https://github.com/zopair/AEGIS-Evidence)
+- [Live verifier](https://zopair.github.io/AEGIS-Evidence/proof/)
+</details>
+```
