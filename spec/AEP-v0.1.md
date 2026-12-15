@@ -50,6 +50,9 @@ v0.1; consumers MUST reject unknown members.
 | `prevReceiptHash` | string | yes | The previous receipt's hash (§7), or the literal `GENESIS` for `seq = 1`. |
 | `timestamp` | string | yes | ISO-8601 UTC instant with millisecond precision, when the call started, e.g. `2026-12-15T19:04:11.412Z`. |
 
+Optional field: `inputSalt` — 16 random bytes as lowercase hex, present only when the producer salts input
+hashes (§13). It is part of the signed body whenever it is present.
+
 ### 3.2 Signature and proof
 
 | Field | Type | Required | Description |
@@ -225,9 +228,24 @@ who controls both the tool and the key; false timestamps.
 per agent instance, private key non-extractable, public keys published and pinned, rotation with overlapping
 validity, and head hashes anchored somewhere the agent cannot write.
 
-**Privacy.** Only hashes are recorded. Note that a hash of a low-entropy input (an email address, a small
-amount, a status word) can be confirmed by guessing: treat `inputHash` and `outputHash` as
-pseudonymised, not anonymous, and salt at the application layer if that matters.
+**Privacy, and the limits of an unkeyed hash.** Only hashes are recorded, and `inputHash` is an unkeyed
+SHA-256 over the canonical input. That is deliberate: any third party can recompute it offline with no shared
+secret, which is what makes keyless verification possible. The cost is real and must be stated plainly: for a
+low-entropy input — a boolean flag, a status word, a small amount paid to a known supplier — anyone holding the
+receipt can hash a few thousand guesses and recover the input. A receipt proves **integrity of the record, not
+confidentiality of the input**; when the argument space is small, treat the hash as recoverable.
+
+**Per-receipt input salt (optional, `inputSalt`).** A producer MAY include an optional `inputSalt` field in the
+signed body: 16 random bytes, lowercase hex. When present, `inputHash` is
+`SHA-256(canonical({ inputSalt, input }))` instead of `SHA-256(canonical(input))`. The salt travels inside the
+signed body, so the verifier stays fully offline and needs no secret, while precomputation dies: a guess table
+built for one receipt is useless for the next, and confirming a guess costs fresh work per receipt. The field is
+optional and unsigned when absent, so receipts without it verify exactly as before. Stripping a salt from a
+receipt breaks its signature like any other edit.
+
+The salt is not a substitute for a keyed commitment. Where the input must stay secret from everyone who holds
+the chain, the right primitive is a keyed commitment (HMAC or a keyed hash), which gives up keyless
+verification — a separate mode, not this one.
 
 **Denial of service.** Verification cost is linear in chain length; very long chains SHOULD be split into
 segments with anchored heads.
