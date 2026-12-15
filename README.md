@@ -158,11 +158,13 @@ local target, so you can see the receipts before you wire anything.
 | `integrations/mcp-filesystem-audit.mjs` | `read_file`, `write_file`, `list_directory` | a temp directory it creates, writes, reads and lists |
 | `integrations/mcp-postgres-sqlite-audit.mjs` | `db_query`, `db_execute` | a real SQLite file created with `node:sqlite` |
 | `integrations/mcp-fetch-browser-audit.mjs` | `fetch_url`, `browser_navigate` | live HTTPS fetches of example.com and the AEP proof page |
+| `integrations/ollama-agent-audit.mjs` | `system_status_check`, `local_ledger_query` on a local model's tool calls | a stand-in that speaks Ollama's `/api/chat` shape — no model was run, see [`docs/OLLAMA-AUDIT-DEMO.md`](docs/OLLAMA-AUDIT-DEMO.md) |
 
 ```bash
 node integrations/mcp-filesystem-audit.mjs
 node integrations/mcp-postgres-sqlite-audit.mjs
 node integrations/mcp-fetch-browser-audit.mjs
+node integrations/ollama-agent-audit.mjs
 ```
 
 Wiring one into a server you already run is two lines:
