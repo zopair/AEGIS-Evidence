@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AEGIS-Evidence · proof of a real signed agent chain</title>
+<meta name="description" content="A signed, chained execution record from an AEGIS-Evidence demo agent, verified in your browser. VALID 4/4."/>
+<meta property="og:title" content="AEGIS-Evidence — a real signed agent chain, verified in your browser"/>
+<meta property="og:description" content="Four tool calls, four signed receipts, chained. Verified locally with Web Crypto. No backend, no telemetry."/>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2308090d'/><path d='M16 6l8 14H8z' fill='%23d4af37'/></svg>"/>
+<!--
+  AEGIS-Evidence Protocol (AEP) v0.1 — fixed proof snapshot.
+  Architect: Aly Hussein Zopair (github.com/zopair) · MIT · 2026
+  One exported chain, embedded. Verified on load with Web Crypto only:
+  no network calls, no backend, no telemetry.
+-->
+<style>
+  :root{
+    --bg:#08090d; --bg2:#0b0d13; --panel:#10131b; --panel2:#141826;
+    --line:#222739; --line2:#303752;
+    --gold:#d4af37; --gold2:#e9c766;
+    --ink:#ece9e0; --muted:#8b90a0; --green:#5adfa5; --red:#ff7070;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; color:var(--ink); min-height:100vh;
+    font-family:"Space Grotesk",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+    background:
+      radial-gradient(1100px 560px at 88% -10%, rgba(212,175,55,.09), transparent 60%),
+      radial-gradient(800px 460px at -10% 0%, rgba(125,180,255,.05), transparent 60%),
+      var(--bg);
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .wrap{max-width:1000px; margin:0 auto; padding:26px 22px 56px}
+  header{display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; padding-bottom:18px; border-bottom:1px solid var(--line)}
+  .brand{display:flex; align-items:center; gap:12px}
+  .mark{width:32px; height:32px; border:1px solid var(--gold); transform:rotate(45deg); display:grid; place-items:center; box-shadow:0 0 18px rgba(212,175,55,.35); border-radius:4px}
+  .mark span{transform:rotate(-45deg); font-weight:700; font-size:12px; color:var(--gold2)}
+  .brand h1{margin:0; font-size:15px; letter-spacing:.26em; text-transform:uppercase; font-weight:600}
+  .brand small{display:block; color:var(--muted); font-size:10px; letter-spacing:.2em; margin-top:3px}
+  .chip{display:inline-flex; align-items:center; gap:7px; font-size:11px; padding:4px 11px; border-radius:999px; border:1px solid var(--line2); background:var(--panel2); color:var(--muted); font-family:"JetBrains Mono",monospace; white-space:nowrap}
+  .chip .dot{width:7px; height:7px; border-radius:50%; background:var(--muted)}
+  .chip.gold{color:var(--gold2); border-color:rgba(212,175,55,.45)} .chip.gold .dot{background:var(--gold); box-shadow:0 0 8px var(--gold)}
+  .chip.ok{color:var(--green); border-color:rgba(90,223,165,.4)} .chip.ok .dot{background:var(--green); box-shadow:0 0 8px var(--green)}
+  .chip.bad{color:var(--red); border-color:rgba(255,112,112,.4)} .chip.bad .dot{background:var(--red)}
+  h2{font-size:clamp(22px,3.2vw,32px); line-height:1.16; margin:26px 0 10px; font-weight:600; letter-spacing:-.4px}
+  h2 em{font-style:normal; color:var(--gold2)}
+  .lede{color:var(--muted); font-size:14px; line-height:1.7; margin:0 0 22px; max-width:720px}
+  .verdict{
+    display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    border-radius:13px; padding:18px 20px; border:1px solid var(--line2);
+    background:#06070b; font-family:"JetBrains Mono",monospace; font-size:15px;
+  }
+  .verdict.pending{color:var(--muted)}
+  .verdict.ok{border-color:rgba(90,223,165,.45); background:rgba(90,223,165,.06); color:var(--green)}
+  .verdict.bad{border-color:rgba(255,112,112,.45); background:rgba(255,112,112,.06); color:var(--red)}
+  .verdict .big{font-size:19px; letter-spacing:.02em}
+  .verdict .sub{color:var(--muted); font-size:11.5px; width:100%}
+  .panel{background:linear-gradient(180deg,var(--panel),var(--bg2)); border:1px solid var(--line); border-radius:14px; padding:18px; margin-top:16px; box-shadow:0 10px 30px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.03)}
+  .panel h3{margin:0 0 12px; font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold2); display:flex; align-items:center; gap:10px}
+  .panel h3::before{content:""; width:8px; height:8px; background:var(--gold); transform:rotate(45deg); box-shadow:0 0 10px rgba(212,175,55,.8)}
+  table{width:100%; border-collapse:collapse; font-family:"JetBrains Mono",monospace; font-size:11px}
+  thead th{text-align:left; padding:8px 10px; color:var(--muted); font-weight:500; font-size:9.5px; letter-spacing:.14em; text-transform:uppercase; border-bottom:1px solid var(--line); white-space:nowrap}
+  tbody td{padding:10px; border-bottom:1px solid rgba(34,39,57,.55); vertical-align:top}
+  tbody tr:last-child td{border-bottom:none}
+  .tbl{border:1px solid var(--line); border-radius:10px; background:#06070b; overflow-x:auto}
+  .gold{color:var(--gold2)} .muted{color:var(--muted)} .hash{color:#b9c0d4; word-break:break-all}
+  .kv{display:flex; justify-content:space-between; gap:14px; padding:9px 0; border-bottom:1px solid rgba(34,39,57,.5); font-size:11.5px}
+  .kv:last-child{border-bottom:none}
+  .kv span:first-child{color:var(--muted)} .kv span:last-child{font-family:"JetBrains Mono",monospace; text-align:right; word-break:break-all}
+  .next{display:flex; gap:14px; align-items:center; justify-content:space-between; flex-wrap:wrap; margin-top:18px; padding:16px 18px; border:1px dashed var(--line2); border-radius:12px; background:#06070b}
+  .next p{margin:0; color:var(--muted); font-size:12.5px; line-height:1.6; max-width:620px}
+  .btn{display:inline-block; cursor:pointer; border-radius:9px; padding:10px 16px; font-size:12.5px; font-weight:600; text-decoration:none; border:1px solid #f0d488; background:linear-gradient(135deg,var(--gold),#b8912a); color:#14100a; box-shadow:0 4px 18px rgba(212,175,55,.25)}
+  .btn:hover{color:#000; box-shadow:0 6px 24px rgba(212,175,55,.4)}
+  footer{margin-top:26px; padding-top:16px; border-top:1px solid var(--line); color:var(--muted); font-size:11.5px; display:flex; justify-content:space-between; gap:14px; flex-wrap:wrap}
+  footer a{color:var(--gold2); text-decoration:none; border-bottom:1px solid rgba(212,175,55,.3)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="mark"><span>A</span></div>
+      <div>
+        <h1>AEGIS&#8209;Evidence</h1>
+        <small>AEP v0.1 · proof snapshot</small>
+      </div>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap">
+      <span class="chip gold"><span class="dot"></span>real exported chain</span>
+      <span class="chip"><span class="dot"></span>verified locally</span>
+      <span class="chip"><span class="dot"></span>no backend</span>
+    </div>
+  </header>
+
+  <h2>A real agent chain, verified <em>in this tab</em>.</h2>
+  <p class="lede">
+    Four tool calls from a demo agent, each one wrapped in <span class="mono">wrapTool()</span> and signed with an
+    ECDSA P-256 key. The receipts chain by hash. This page re-computes every hash and checks every signature on
+    load, with Web Crypto, and the chain never leaves the browser.
+  </p>
+
+  <div class="verdict pending" id="verdict">
+    <span class="big" id="verdict-text">verifying…</span>
+    <span class="sub" id="verdict-sub">recomputing hashes and signatures</span>
+  </div>
+
+  <section class="panel">
+    <h3>Chain</h3>
+    <div class="kv"><span>agent</span><span id="k-agent">—</span></div>
+    <div class="kv"><span>receipts</span><span id="k-count">—</span></div>
+    <div class="kv"><span>signer key</span><span id="k-thumb">—</span></div>
+    <div class="kv"><span>chain head</span><span id="k-head">—</span></div>
+    <div class="kv"><span>exported</span><span id="k-exported">—</span></div>
+  </section>
+
+  <section class="panel">
+    <h3>Steps</h3>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>#</th><th>tool</th><th>status</th><th>chain hash</th><th>finding</th></tr></thead>
+        <tbody id="rows"><tr><td colspan="5" class="muted" style="padding:16px">verifying…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="next">
+    <p>
+      This snapshot is fixed — it proves what this agent did. To verify your own agent, export its chain and drop
+      the file into the main playground, or open a <span class="mono">#proof=</span> link: same checks, your data.
+    </p>
+    <a class="btn" href="../">Open the playground</a>
+  </div>
+
+  <footer>
+    <span>MIT © 2026 Aly Hussein Zopair · <a href="https://github.com/zopair/AEGIS-Evidence">AEGIS-Evidence</a></span>
+    <span class="mono">no network calls · no cookies · no telemetry</span>
+  </footer>
+</div>
+
+<script type="application/json" id="chain-data">
+{
+  "aep": "AEP/0.1",
+  "agentId": "agent:demo-desk-01",
+  "exportedAt": "2026-12-15T19:46:18.203Z",
+  "publicKey": {
+    "crv": "P-256",
+    "ext": true,
+    "key_ops": [
+      "verify"
+    ],
+    "kty": "EC",
+    "x": "Gj9klQz2Y2NBESiPZP2xkSTv2sQUi9KLPJPFTmTH1cQ",
+    "y": "kzywaoAaVBVYyA9dab8AGrLYgMbB7JLfvd4iEc2rYzA"
+  },
+  "receipts": [
+    {
+      "agentId": "agent:demo-desk-01",
+      "compactProof": "H4sIAAAAAAAAA0WPsU7DMBBA_-XmFNmO7-x4Q6iiXYpEYWGJzrlLWzVpQpJ2APHvDBVie3rDk9438EEvy1Yg3SmJ9sNKdD6vjIUCTpfxumx4PkKCiISMFAlLQs-K2Yv33juPLQfSmEU5NkGMZM8Bc9O2OZPJQmw8OihguC7_PRUX2GMlLkqjJJxDSWWD0bXREsYqcC6xsqVrmGPbCjGWFAwKU47ioYBx0turNnoa_6LP6916v91DAdPd3990rGtT109cmeO57zbvm6-XUL_fHqGAWT8h2QKWU6_zwv0ICZxxtLJuZfHNVslTsuGBbPkBBSzD0O24V0gwKUvdqRx0qjN3fGkUfn4BSCOr31QBAAA",
+      "inputHash": "8565a568653654ae5b4d4444245fa76e8bdea8c7d0db4a75bcffbb60bd6a0452",
+      "outputHash": "ed27a459d28dce6dab7363c582f8165897ab359132caa8ffd6a536705da6b8d4",
+      "prevReceiptHash": "GENESIS",
+      "receiptId": "aep__0__Ca90hkmlHUHzO7_UvA",
+      "seq": 1,
+      "signature": "qoB9EUEPw68I_-wH2LGdZGpaZVVyIeLLMD-heaGZPI45X2s0Dh6BmbIyyNWvOQUCMZg7yB_SI1mLgt2Fis0ZfQ",
+      "timestamp": "2026-12-15T19:46:17.613Z",
+      "toolName": "read_ledger_balance"
+    },
+    {
+      "agentId": "agent:demo-desk-01",
+      "compactProof": "H4sIAAAAAAAAA0XQMU_kMBCG4f8ydYLGY3tsp6M6aCgQUFyzmrHHEN2GDZssBej---m0Ol33Fa-e4vsGebX3_b7BdF1Ts-U0Ntt-jehggPl9vex3sr39DUxrldipSSiluICK2SN1se4YuzoztG5FpWkOLmqoGlN1Wqph6zDA6bL_9zyG2HzqIXAKKJSiE-qdtZrzjZo6kRCyVs9OpPgY0Ljm1jXGTCYwwHq2z0erNq__0EwpqAWqSGi1hIqszaPF2JLkyI4tNnS5KZdYKbBIYi0lsdfCHmGA8xW8nmLrgUZ-uX2Rth3Xh6_XH0uvRM-3MMBmHzDRAPu82LbLssIEhMSjo9HFJ1emwJNLNxn5Jwywn07HB1kMJmhn6fthu6zrcbbzwRaZj_D7DxiVnQiOAQAA",
+      "inputHash": "aebcca5f2da4999140b08302faef160fb1ee0efe9badb8415b4cb57c1b9ce0df",
+      "outputHash": "3045d37f446740a2751a2ff6bce13d2db1aa448bc361aa93540e6c8dfb5582ea",
+      "prevReceiptHash": "8274be42c020ec94c06bd30e55d7a85616e5d018db695c246aa76b99763b9630",
+      "receiptId": "aep_2-6VAVadslpNzgGmfc22UA",
+      "seq": 2,
+      "signature": "jayDYETx8PZcKjqLrNzaxOmzY7lhDHXdX2iGvsrujN5i38zVillbn02dQ_G9p-wgDyqnpluuI47sqRLe56fARQ",
+      "timestamp": "2026-12-15T19:46:17.806Z",
+      "toolName": "draft_supplier_email"
+    },
+    {
+      "agentId": "agent:demo-desk-01",
+      "compactProof": "H4sIAAAAAAAAA0XQy0oDQRCF4Xep9US6qu-zEyLoJguv4Gaorq7RqJOMmYmJiO8uEsTdWX1w_i_gJ93MVxXa02qrDttF1el1YRAaWG_G_XzJ0zO00JPE4KJlYaGeCV2QmgP6kjFpYrXWWCueY6rVkrE2FeNYQs_OJi7QwHY__3tWJCGL4UKYldH2BfvUW3TRaXGFXCJPPgc0ppZMLqoQi6oou0oeGhh3-nGtouvxDy015Ygo1bAvqXIwPvqsLvnUazDC7Fxl8uIlaqLkSwg9G1NCTSrh9_PuBJ6i6NjdhW45HlYX93hYHnmaXrqbBzqHBiZ9h9Y2MK8HnWYeRmiBDIUF0gL9LebWhRbjWc75ERqYt9u3FQ8KLehRZT9rN_LnoJsZvn8AFBkkuYkBAAA",
+      "inputHash": "f2c76473acac2fa2146cd9615b918e8ae33033c5a78dd320338b04ac6fa438ab",
+      "outputHash": "3cc81ac0ab219ea13fb1f8f31474eb4b248252596100db9247ec2aceecea4d25",
+      "prevReceiptHash": "bd89711cd0a5b8da605759e4858fe60caa44da25c5c7e8285b66fa00b6d8ec61",
+      "receiptId": "aep_U6_DpwNEV1wDxassj_SW2A",
+      "seq": 3,
+      "signature": "sjC8xjxI3xj4Doltr807Qf4gIkE2y1HiH9bmNPbqKqveHIycbArbRi5-OciYi2f3T0XJELMJZ4FGIdpe0IO_Dw",
+      "timestamp": "2026-12-15T19:46:17.999Z",
+      "toolName": "execute_payment"
+    },
+    {
+      "agentId": "agent:demo-desk-01",
+      "compactProof": "H4sIAAAAAAAAA0XQPU8DMQyA4f_i-YrOieNLbmTgSwghBBLqUjmJDSdo72hTGBD_naFCbO_0DO83yIvu2nWF8VRj1e28qnp4W_UIHUy75diu5PAKI-QqVCkFHaK5WGJREc1MMYUQkwxF1SgN6DFLCca9d86ZpdojRfMCHczH9u8pup45DIEwBiE0TojeZzWSPkRfgvjExp4pKseonqvaYCkOhTIzdLDs9fNBi07LH1p8NatVAmaxSFXFR_SMVch8dRQom2QXDFU4JnWlFkequQwBxTnoYH8CT1N02Vzenydeuwt_I49y8bx--rq9oxfo4KAfMFIHbdrqocl2gRFc73iFboXhEdNIPGI8w4Rr6KDN8_udbBVG-NpPTTdyrFPb7Oam8PMLzTjmOIoBAAA",
+      "inputHash": "bda4d495e78f28c8ceaaeb64895589a7ceef497131bac5f603222ff9d0148f3a",
+      "outputHash": "e120665754185a41f691133bef4a0583c5a396f63648e688e36def7f987c4b66",
+      "prevReceiptHash": "c3dffdda51baf84dea381361da4f3d2454bfab25f1ea689e2cdc24eebc751a22",
+      "receiptId": "aep_GPB96Z2F3JaTaFXZUwLN4g",
+      "seq": 4,
+      "signature": "Zu-FMW0t7M4KHcD0v1JMZ3Zujrn4vUeq70Y9b770LhjpsdAKc0c4GUiB19x-K3DrF7vZmOCtIyjqHohj45_CnA",
+      "timestamp": "2026-12-15T19:46:18.191Z",
+      "toolName": "write_audit_note"
+    }
+  ]
+}
+</script>
+
+<script type="module">
+const TE = new TextEncoder();
+const TD = new TextDecoder();
+const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+const GENESIS = 'GENESIS';
+const FIELDS = ['receiptId','agentId','toolName','seq','inputHash','outputHash','prevReceiptHash','timestamp'];
+const SIGN_ALG = { name:'ECDSA', hash:'SHA-256' };
+const KEY_ALG = { name:'ECDSA', namedCurve:'P-256' };
+
+function unb64u(text){
+  const s = String(text).replace(/=+$/, '');
+  const out = new Uint8Array(Math.floor(s.length * 3 / 4));
+  let acc = 0, bits = 0, p = 0;
+  for (const ch of s){
+    const v = B64.indexOf(ch);
+    if (v < 0) throw new Error('invalid base64url character');
+    acc = (acc << 6) | v; bits += 6;
+    if (bits >= 8){ bits -= 8; out[p++] = (acc >> bits) & 0xff; }
+  }
+  return out.subarray(0, p);
+}
+function canonical(value){
+  if (value === null || typeof value !== 'object') return JSON.stringify(value) ?? 'null';
+  if (Array.isArray(value)) return '[' + value.map(canonical).join(',') + ']';
+  const keys = Object.keys(value).filter(k => value[k] !== undefined).sort();
+  return '{' + keys.map(k => JSON.stringify(k) + ':' + canonical(value[k])).join(',') + '}';
+}
+async function sha256Hex(value){
+  const bytes = typeof value === 'string' ? TE.encode(value)
+    : value instanceof Uint8Array ? value : TE.encode(canonical(value));
+  const d = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+  return Array.from(d, b => b.toString(16).padStart(2, '0')).join('');
+}
+async function gunzip(bytes){
+  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+  return TD.decode(new Uint8Array(await new Response(stream).arrayBuffer()));
+}
+function body(r){
+  const o = {};
+  for (const f of FIELDS) o[f] = r?.[f] ?? null;
+  return o;
+}
+async function verifyChain(receipts, jwk){
+  const key = await crypto.subtle.importKey('jwk', jwk, KEY_ALG, true, ['verify']);
+  const steps = [];
+  let expectedPrev = GENESIS, head = null;
+  for (let i = 0; i < receipts.length; i += 1){
+    const r = receipts[i];
+    const step = i + 1;
+    const reject = (reason) => {
+      steps.push({ step, status:'TAMPER DETECTED', reason, toolName: r?.toolName ?? null, hash: null });
+      return { valid:false, verified: steps.length - 1, total: receipts.length, tamperedAt: step, steps, head };
+    };
+    if (FIELDS.some(f => r?.[f] === undefined || r?.[f] === null)) return reject('missing required field');
+    if (r.seq !== step) return reject('out-of-sequence receipt');
+    const bytes = TE.encode(canonical(body(r)));
+    let ok = false;
+    try { ok = await crypto.subtle.verify(SIGN_ALG, key, unb64u(r.signature), bytes); } catch { ok = false; }
+    if (!ok) return reject('signature does not match the receipt body');
+    let unpacked = null;
+    try { unpacked = await gunzip(unb64u(r.compactProof)); } catch { unpacked = null; }
+    if (unpacked !== canonical(body(r))) return reject('compactProof does not match the receipt body');
+    if (r.prevReceiptHash !== expectedPrev) return reject('chain break: prevReceiptHash mismatch');
+    head = await sha256Hex(bytes);
+    expectedPrev = head;
+    steps.push({ step, status:'VALID', reason:'signature verified · chain link intact', toolName: r.toolName, hash: head });
+  }
+  return { valid: steps.length > 0 && steps.every(s => s.status === 'VALID'), verified: steps.length,
+    total: receipts.length, tamperedAt: null, steps, head };
+}
+
+const short = (h, n = 16) => (h ? String(h).slice(0, n) + '…' : '—');
+
+(async () => {
+  const doc = JSON.parse(document.getElementById('chain-data').textContent);
+  document.getElementById('k-agent').textContent = doc.agentId || doc.receipts[0].agentId;
+  document.getElementById('k-count').textContent = String(doc.receipts.length);
+  document.getElementById('k-exported').textContent = doc.exportedAt || '—';
+  const jwk = doc.publicKey;
+  const thumb = await sha256Hex(canonical({ crv: jwk.crv, kty: jwk.kty, x: jwk.x, y: jwk.y }));
+  document.getElementById('k-thumb').textContent = short(thumb);
+
+  const result = await verifyChain(doc.receipts, jwk);
+  document.getElementById('k-head').textContent = result.head ? short(result.head) : '—';
+
+  const box = document.getElementById('verdict');
+  box.className = 'verdict ' + (result.valid ? 'ok' : 'bad');
+  document.getElementById('verdict-text').textContent = result.valid
+    ? 'VALID ' + result.verified + '/' + result.total
+    : 'TAMPER DETECTED at step ' + result.tamperedAt;
+  document.getElementById('verdict-sub').textContent = result.valid
+    ? 'every signature checked and every chain link matched · chain head ' + (result.head || '')
+    : result.steps.at(-1)?.reason || '';
+
+  document.getElementById('rows').innerHTML = result.steps.map(s => `
+    <tr>
+      <td class="muted">${s.step}</td>
+      <td class="gold">${s.toolName || '—'}</td>
+      <td>${s.status === 'VALID'
+        ? '<span class="chip ok"><span class="dot"></span>valid</span>'
+        : '<span class="chip bad"><span class="dot"></span>tampered</span>'}</td>
+      <td class="hash">${s.hash ? short(s.hash) : '—'}</td>
+      <td class="hash">${s.reason || ''}</td>
+    </tr>`).join('');
+
+  window.AEP = { result, getResult: () => result };
+})();
+</script>
+</body>
+</html>
