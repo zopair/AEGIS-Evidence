@@ -1,7 +1,30 @@
 # Glama listing kit
 
-Everything needed to put AEGIS-Evidence on glama.ai and then open the awesome-mcp-servers PR. Copy-paste only:
-nothing here is invented, and anything I could not confirm on glama.ai's own public pages is marked as such.
+**Status: listed.** <https://glama.ai/mcp/servers/zopair/AEGIS-Evidence> — submitted and live on 2026-12-16,
+claimed by `zopair` (the account was created through GitHub OAuth as the repository owner, so claiming was
+immediate).
+
+**Badge, exactly as Glama's admin page hands it over** (Admin → GitHub Badge → Score Badge):
+
+```md
+[![AEGIS-Evidence MCP server – quality and maintenance score on Glama](https://glama.ai/mcp/servers/zopair/AEGIS-Evidence/badges/score.svg)](https://glama.ai/mcp/servers/zopair/AEGIS-Evidence)
+```
+
+Card variant, also offered there:
+
+```md
+[![AEGIS-Evidence MCP server – quality and maintenance score on Glama](https://glama.ai/mcp/servers/zopair/AEGIS-Evidence/badges/card.svg)](https://glama.ai/mcp/servers/zopair/AEGIS-Evidence)
+```
+
+The score badge is in `README.md` already. This satisfies the awesome-mcp-servers check, which looks for a line
+containing both `glama.ai/mcp/servers/` and `/badges/score.svg`.
+
+**Still pending on the listing itself:** as of 2026-12-16 00:02 the page shows "README.md not found" and "No
+schema history has been recorded yet", so Glama's build and tool-introspection pass has not completed. Categories
+are also unset. Both are edited at Admin → Listing (and Admin → Dockerfile if the inferred build fails); a
+Dockerfile is the likely fix if the introspection stays empty.
+
+The rest of this file is the copy-paste kit used for the submission, kept for edits and for the PR text.
 
 ## Steps (from glama.ai's public pages)
 
@@ -29,6 +52,8 @@ Sources: <https://glama.ai/mcp/faq> (submit, claim, `glama.json`) and <https://g
    awesome-mcp-servers bot looks for.
 
 ### Listing URL
+
+**Live:** <https://glama.ai/mcp/servers/zopair/AEGIS-Evidence>
 
 Confirmed shape from Glama's own directory: `https://glama.ai/mcp/servers/<owner>/<repo>` — for example
 <https://glama.ai/mcp/servers/ClickHouse/loom>. So the expected URL here is
