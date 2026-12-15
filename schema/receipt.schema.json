@@ -53,8 +53,13 @@
     "prevReceiptHash": {
       "description": "Hash of the previous receipt's body, or the literal GENESIS for the first receipt.",
       "anyOf": [
-        { "const": "GENESIS" },
-        { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+        {
+          "const": "GENESIS"
+        },
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
       ]
     },
     "timestamp": {
@@ -71,36 +76,76 @@
       "type": "string",
       "description": "gzip of the canonical receipt body, base64url without padding. Expands to exactly the bytes that were signed.",
       "pattern": "^[A-Za-z0-9_-]{40,}$"
+    },
+    "inputSalt": {
+      "type": "string",
+      "description": "Optional per-receipt salt: 16 random bytes, lowercase hex. When present, inputHash is SHA-256 over the canonical form of {inputSalt, input} instead of the input alone, so a low-entropy input cannot be recovered by precomputed guesses. Receipts without it verify unchanged.",
+      "pattern": "^[0-9a-f]{32}$"
     }
   },
   "$defs": {
     "publicKey": {
       "type": "object",
       "description": "ECDSA P-256 public key as a JWK.",
-      "required": ["kty", "crv", "x", "y"],
+      "required": [
+        "kty",
+        "crv",
+        "x",
+        "y"
+      ],
       "properties": {
-        "kty": { "const": "EC" },
-        "crv": { "const": "P-256" },
-        "x": { "type": "string" },
-        "y": { "type": "string" },
-        "key_ops": { "type": "array", "items": { "type": "string" } },
-        "ext": { "type": "boolean" }
+        "kty": {
+          "const": "EC"
+        },
+        "crv": {
+          "const": "P-256"
+        },
+        "x": {
+          "type": "string"
+        },
+        "y": {
+          "type": "string"
+        },
+        "key_ops": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "ext": {
+          "type": "boolean"
+        }
       }
     },
     "chainDocument": {
       "type": "object",
       "description": "Transport form of a receipt chain.",
       "additionalProperties": true,
-      "required": ["aep", "publicKey", "receipts"],
+      "required": [
+        "aep",
+        "publicKey",
+        "receipts"
+      ],
       "properties": {
-        "aep": { "const": "AEP/0.1" },
-        "agentId": { "type": "string" },
-        "exportedAt": { "type": "string", "format": "date-time" },
-        "publicKey": { "$ref": "#/$defs/publicKey" },
+        "aep": {
+          "const": "AEP/0.1"
+        },
+        "agentId": {
+          "type": "string"
+        },
+        "exportedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "publicKey": {
+          "$ref": "#/$defs/publicKey"
+        },
         "receipts": {
           "type": "array",
           "minItems": 1,
-          "items": { "$ref": "#" }
+          "items": {
+            "$ref": "#"
+          }
         }
       }
     }
