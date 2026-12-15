@@ -1,0 +1,54 @@
+{
+  "name": "@zopair/aegis-evidence",
+  "version": "0.1.0",
+  "description": "AEGIS-Evidence Protocol (AEP v0.1): zero-dependency cryptographic execution receipts and deterministic state integrity for autonomous AI agents.",
+  "keywords": [
+    "ai-agents",
+    "agent-verification",
+    "cryptographic-audit",
+    "eu-ai-act",
+    "mcp",
+    "provenance",
+    "receipts",
+    "web-crypto",
+    "zero-trust"
+  ],
+  "license": "MIT",
+  "author": "Aly Hussein Zopair (https://github.com/zopair)",
+  "type": "module",
+  "exports": {
+    "./core": "./packages/core/aegis-receipt.mjs",
+    "./verifier": "./packages/verifier/verify-cli.mjs",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "aegis-verify": "./packages/verifier/verify-cli.mjs"
+  },
+  "files": [
+    "packages/core/aegis-receipt.mjs",
+    "packages/verifier/verify-cli.mjs",
+    "spec/AEP-v0.1.md",
+    "schema/receipt.schema.json",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node tests/e2e-audit.test.mjs",
+    "test:browser": "node tests/browser-audit.test.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zopair/AEGIS-Evidence.git"
+  },
+  "bugs": {
+    "url": "https://github.com/zopair/AEGIS-Evidence/issues"
+  },
+  "homepage": "https://zopair.github.io/AEGIS-Evidence/",
+  "publishConfig": {
+    "access": "public"
+  }
+}
