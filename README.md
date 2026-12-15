@@ -124,12 +124,13 @@ Restart Claude Desktop and the three tools appear in the tools menu.
 
 | Form | Works now? | Command |
 | --- | --- | --- |
+| npx from npm | yes, published | `npx -y -p @zopair/aegis-evidence aegis-mcp-server` |
 | Direct local run from a clone | yes | `node /absolute/path/to/AEGIS-Evidence/bin/aegis-mcp-server.mjs` |
-| npx from npm | only after `npm publish` | `npx -y @zopair/aegis-evidence aegis-mcp-server` |
 
-The package is **not on npm yet** (`registry.npmjs.org/@zopair/aegis-evidence` returns 404 as of 2026-12-16).
-The npx form below is the target state, not a working command today. `docs/PUBLISH-NPM.md` has the one command
-that changes that.
+Published on npm as `@zopair/aegis-evidence` (0.2.1, `npm view @zopair/aegis-evidence version`). The `-p` flag
+is required: the package ships two binaries (`aegis-mcp-server` and `aegis-verify`), and without `-p` npm cannot
+tell which one you mean — `npx -y @zopair/aegis-evidence aegis-mcp-server` fails with "could not determine
+executable to run".
 
 ### Cursor
 
@@ -302,6 +303,11 @@ Honesty is part of the design:
 - **Key custody is the root of trust.** A stolen signing key forges receipts; rotate and anchor keys accordingly.
 - **Timestamps are the agent's clock**, not attested time. `createRfc3161Anchor()` pins the head with a free third-party timestamp, but v0.1 records the token and does not verify the CMS signature inside it.
 - **Truncating the tail** of a chain is invisible to a bare verifier — pass an expected head hash (`--expect-head`) or store the head out of band. See §13 of the spec.
+- **A receipt proves integrity, not confidentiality.** `inputHash` is an unkeyed SHA-256, so a low-entropy
+  input (a boolean flag, a small amount to a known supplier) can be recovered by hashing guesses. `wrapTool`
+  takes an opt-in per-receipt salt (`createReceiptSigner({ saltInputs: true })`): the salt travels inside the
+  signed body, so the verifier stays offline while precomputation dies. For inputs that must stay secret from
+  anyone holding the chain, use a keyed commitment instead — that gives up keyless verification.
 - Failed tool calls emit a receipt whose `outputHash` covers the error message; stack traces are not recorded.
 - Key rotation ships in `packages/core/rotation.mjs` (see above). Revocation lists and multi-signer quorums are v0.2 topics.
 

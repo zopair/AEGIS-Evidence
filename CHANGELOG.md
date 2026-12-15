@@ -5,6 +5,28 @@ All notable changes to AEGIS-Evidence are recorded here. The format follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The protocol version (`AEP v0.1`) and the package
 version (`0.1.0`) move together for now.
 
+## [0.2.2] — unreleased
+
+### Added
+- Optional per-receipt `inputSalt` in the signed body, behind `createReceiptSigner({ saltInputs: true })`.
+  `inputHash` becomes SHA-256 over `{ inputSalt, input }`, so low-entropy inputs cannot be recovered by
+  precomputed guesses while verification stays offline. Receipts without the field verify unchanged.
+- `tests/e2e-salt.test.mjs`: 4 tests — a salted receipt verifies, an unsalted one still verifies, a stripped
+  salt is detected, and a precomputed guess only matches when the salt is known.
+- Spec §3.1 and §13 describe the optional field and the limit it answers.
+
+### Changed
+- Spec §13 and the README state plainly that a receipt proves integrity, not confidentiality.
+
+## [0.2.1] — 2026-12-16 (published to npm)
+
+### Fixed
+- `bin/aegis-mcp-server.mjs` now starts when invoked through a bin symlink (`npx`, `node_modules/.bin`, a global
+  install). The entry check compared `import.meta.url` against `process.argv[1]` as strings, which is false
+  through a symlink, so the published 0.2.0 binary exited silently. 0.2.1 compares real paths.
+- The npx form is `npx -y -p @zopair/aegis-evidence aegis-mcp-server`. Without `-p`, npm cannot choose between
+  the two binaries and fails with "could not determine executable to run".
+
 ## [0.2.0] — 2026-12-16
 
 Version 0.2.0 marks the MCP release: a standalone stdio server, external timestamp anchoring, key rotation and
