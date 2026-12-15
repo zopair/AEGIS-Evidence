@@ -11,6 +11,13 @@ export const RECEIPT_FIELDS = Object.freeze([
   'inputHash', 'outputHash', 'prevReceiptHash', 'timestamp',
 ]);
 
+/**
+ * Fields that appear only when used. They are signed like any other field, but
+ * receipts that do not carry them verify exactly as before, so adding one never
+ * breaks an existing chain.
+ */
+export const OPTIONAL_RECEIPT_FIELDS = Object.freeze(['inputSalt']);
+
 const TE = new TextEncoder();
 const TD = new TextDecoder();
 const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
@@ -101,13 +108,14 @@ export function importPublicKeyJwk(jwk) {
  * Create the signing identity and its chain state.
  * One signer == one agent == one receipt chain.
  */
-export async function createReceiptSigner({ agentId, privateKey, publicKey } = {}) {
+export async function createReceiptSigner({ agentId, privateKey, publicKey, head = GENESIS, seq = 0, saltInputs = false } = {}) {
   if (!agentId || typeof agentId !== 'string') throw new TypeError('createReceiptSigner: agentId is required');
   if (!privateKey || !publicKey) throw new TypeError('createReceiptSigner: privateKey and publicKey are required');
-  const chain = { head: GENESIS, seq: 0, receipts: [] };
+  const chain = { head, seq, receipts: [] };
 
   return {
     agentId,
+    saltInputs: saltInputs === true,
     chain,
     receipts: () => chain.receipts.slice(),
     head: () => chain.head,
@@ -120,6 +128,10 @@ export async function createReceiptSigner({ agentId, privateKey, publicKey } = {
       return crypto.subtle.verify(SIGN_ALG, publicKey, fromBase64Url(signature), bytes);
     },
   };
+}
+
+function randomHex(bytes) {
+  return Array.from(crypto.getRandomValues(new Uint8Array(bytes)), (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
 function newReceiptId() {
@@ -143,7 +155,11 @@ export function wrapTool(toolName, fn, signer) {
 
   return async function aepWrappedTool(...args) {
     const timestamp = new Date().toISOString();
-    const inputHash = await sha256Hex(args.length === 1 ? args[0] : args);
+    const payload = args.length === 1 ? args[0] : args;
+    // Opt-in per-receipt salt: a low-entropy input (a flag, an amount to a known
+    // supplier) is otherwise recoverable by hashing a few thousand guesses.
+    const inputSalt = signer.saltInputs ? randomHex(16) : null;
+    const inputHash = await sha256Hex(inputSalt ? { inputSalt, input: payload } : payload);
     let output, failure = null;
     try {
       output = await fn.apply(this, args);
@@ -162,6 +178,7 @@ export function wrapTool(toolName, fn, signer) {
       outputHash,
       prevReceiptHash: chain.head,
       timestamp,
+      ...(inputSalt ? { inputSalt } : {}),
     };
     const bytes = TE.encode(canonical(body));
     const receipt = { ...body, signature: await signer.sign(bytes), compactProof: await packProof(body) };
@@ -179,6 +196,10 @@ export function wrapTool(toolName, fn, signer) {
 export function receiptBody(receipt) {
   const body = {};
   for (const field of RECEIPT_FIELDS) body[field] = receipt?.[field] ?? null;
+  for (const field of OPTIONAL_RECEIPT_FIELDS) {
+    const value = receipt?.[field];
+    if (value !== undefined && value !== null) body[field] = value;
+  }
   return body;
 }
 
