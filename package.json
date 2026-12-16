@@ -1,6 +1,6 @@
 {
   "name": "@zopair/aegis-evidence",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "AEGIS-Evidence Protocol (AEP v0.1): zero-dependency cryptographic execution receipts for autonomous AI agents. Supports EU AI Act Art. 12 & 14 Record-Keeping Obligations.",
   "keywords": [
     "ai-agents",
