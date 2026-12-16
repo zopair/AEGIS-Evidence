@@ -5,6 +5,21 @@ All notable changes to AEGIS-Evidence are recorded here. The format follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The protocol version (`AEP v0.1`) and the package
 version (`0.1.0`) move together for now.
 
+## [0.3.1] — 2026-12-16
+
+Code release. This tags the repository at the state that contains signed key rotation, RFC 3161 timestamp
+anchoring, the chain-directory model with its `aegis-sign` / `aegis-rotate` / `aegis-timestamp` CLIs, the Docker
+image, and the verification workflow. The full change list is the `[0.3.0]` section below, which was never
+published on its own; 0.3.1 is that work, released.
+
+This is a release of the code itself, not a package publish: the npm package `@zopair/aegis-evidence` stays at
+0.2.2, and no registry was touched for this tag.
+
+### Changed
+- `.github/workflows/verify-receipts.yml` runs on manual dispatch only (`workflow_dispatch`), with no push or
+  pull_request triggers, so no cloud runs start automatically.
+- `package.json` version is 0.3.1.
+
 ## [0.3.0] — unreleased
 
 ### Added
