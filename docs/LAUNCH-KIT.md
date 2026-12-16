@@ -100,11 +100,10 @@ MIT, zero dependencies.
 
 | Form | Works today? | Command |
 | --- | --- | --- |
+| npm | yes, published | `npx -y -p @zopair/aegis-evidence aegis-mcp-server` |
 | Local clone | yes | `node /absolute/path/to/AEGIS-Evidence/bin/aegis-mcp-server.mjs` |
-| npm | only after publishing | `npx -y @zopair/aegis-evidence aegis-mcp-server` |
 
-The package is not on npm yet: `registry.npmjs.org/@zopair/aegis-evidence` returns 404 as of 2026-12-16.
-`docs/PUBLISH-NPM.md` holds the single command that fixes that.
+Published as `@zopair/aegis-evidence@0.2.1`. The `-p` flag is required because the package ships two binaries.
 
 ---
 

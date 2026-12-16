@@ -1,5 +1,8 @@
 # Publishing to npm (one minute)
 
+**Status: published.** `@zopair/aegis-evidence@0.2.1` is live on npm (0.2.0 was published first and 0.2.1 fixes
+its bin-symlink bug). This file stays as the runbook for the next version.
+
 The package is ready to publish: `package.json` is at 0.1.1, `publishConfig.access` is `public`, `files`
 lists exactly what ships, and the `bin` entries are `aegis-verify` and `aegis-mcp-server`. What it does not
 have is an npm credential, and that is the only thing standing in the way.
@@ -46,7 +49,7 @@ detail around that command.
 
    ```bash
    npm view @zopair/aegis-evidence version
-   npx -y @zopair/aegis-evidence aegis-mcp-server
+   npx -y -p @zopair/aegis-evidence aegis-mcp-server
    ```
 
    The second command should print `aegis-evidence MCP server ready · 3 tools` on stderr and then wait on
