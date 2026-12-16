@@ -12,8 +12,7 @@ anchoring, the chain-directory model with its `aegis-sign` / `aegis-rotate` / `a
 image, and the verification workflow. The full change list is the `[0.3.0]` section below, which was never
 published on its own; 0.3.1 is that work, released.
 
-This is a release of the code itself, not a package publish: the npm package `@zopair/aegis-evidence` stays at
-0.2.2, and no registry was touched for this tag.
+The package was published to npm as `@zopair/aegis-evidence@0.3.1` alongside this tag.
 
 ### Changed
 - `.github/workflows/verify-receipts.yml` runs on manual dispatch only (`workflow_dispatch`), with no push or

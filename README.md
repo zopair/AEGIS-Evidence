@@ -181,7 +181,7 @@ Restart Claude Desktop and the three tools appear in the tools menu.
 | npx from npm | yes, published | `npx -y -p @zopair/aegis-evidence aegis-mcp-server` |
 | Direct local run from a clone | yes | `node /absolute/path/to/AEGIS-Evidence/bin/aegis-mcp-server.mjs` |
 
-Published on npm as `@zopair/aegis-evidence` (0.2.1, `npm view @zopair/aegis-evidence version`). The `-p` flag
+Published on npm as `@zopair/aegis-evidence` (0.3.1, `npm view @zopair/aegis-evidence version`). The `-p` flag
 is required: the package ships two binaries (`aegis-mcp-server` and `aegis-verify`), and without `-p` npm cannot
 tell which one you mean — `npx -y @zopair/aegis-evidence aegis-mcp-server` fails with "could not determine
 executable to run".
@@ -355,7 +355,7 @@ Honesty is part of the design:
 - It does not prove the tool's **output was correct**, only that this input produced this output under this tool name.
 - It does not **prevent** an agent from acting. It makes the action auditable afterwards.
 - **Key custody is the root of trust.** A stolen signing key forges receipts; rotate and anchor keys accordingly.
-- **Timestamps are the agent's clock**, not attested time. `createRfc3161Anchor()` pins the head with a free third-party timestamp, but v0.1 records the token and does not verify the CMS signature inside it.
+- **Timestamps are the agent's clock**, not attested time. `createRfc3161Anchor()` pins the head with a free third-party timestamp. Since v0.3.1 the token's CMS signature is checked with `openssl ts -verify` when openssl is installed; when it is not, the token is still saved, the imprint is still checked, and the script says plainly that the signature was not verified.
 - **Truncating the tail** of a chain is invisible to a bare verifier — pass an expected head hash (`--expect-head`) or store the head out of band. See §13 of the spec.
 - **A receipt proves integrity, not confidentiality.** `inputHash` is an unkeyed SHA-256, so a low-entropy
   input (a boolean flag, a small amount to a known supplier) can be recovered by hashing guesses. `wrapTool`
@@ -367,15 +367,15 @@ Honesty is part of the design:
 
 ## Roadmap (v0.2)
 
-Two rows below shipped in v0.1.1: RFC 3161 anchoring and key rotation. The rest are still plans. The receipt shape
+The rotation and anchoring modules arrived in v0.2.0; v0.3.1 added command-line timestamping and rotation across chain files. The rest are still plans. The receipt shape
 is designed to take an additional signature set without breaking chains that already exist.
 
 | Item | Why it matters | State |
 | --- | --- | --- |
-| RFC 3161 external timestamp anchoring | receipts carry the agent's own clock. A timestamp authority makes "when" provable by a third party, not just asserted by the agent | shipped in v0.1.1 (`packages/core/anchor.mjs`) |
+| RFC 3161 external timestamp anchoring | receipts carry the agent's own clock. A timestamp authority makes "when" provable by a third party, not just asserted by the agent | module in v0.2.0 (`packages/core/anchor.mjs`); CLI timestamping in v0.3.1 |
 | Multi-signer quorums | one key per agent is a single point of trust. Requiring k-of-n signatures means one stolen key is not enough to forge evidence | planned |
 | Hybrid post-quantum signatures (ML-DSA) | evidence has a long life, and harvest-now-forge-later applies to it. Dual signatures keep today's chains verifiable while tomorrow's stay safe | research |
-| Key rotation and revocation | a v0.1 chain pins one key for its whole length. Rotation needs a signed hand-off between keys, and revocation needs somewhere to look | rotation shipped in v0.1.1 (`packages/core/rotation.mjs`); revocation planned |
+| Key rotation and revocation | a v0.1 chain pins one key for its whole length. Rotation needs a signed hand-off between keys, and revocation needs somewhere to look | rotation in v0.2.0 (`packages/core/rotation.mjs`), rotation across chain files in v0.3.1; revocation planned |
 
 ## Repository layout
 
