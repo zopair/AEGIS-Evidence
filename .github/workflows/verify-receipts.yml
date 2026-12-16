@@ -1,0 +1,61 @@
+# AEGIS-Evidence — verify receipt chains on every push and pull request.
+#
+# Two jobs, both offline:
+#   crypto-audit    runs the test suite on Node 20 and 22
+#   verify-evidence verifies an evidence directory committed to the repository,
+#                   and fails the build on any tampered or truncated chain
+#
+# Nothing here needs a secret. To gate on an anchored head, set the repository
+# variable AEGIS_EXPECTED_HEAD to the 64-character head hash; the check then also
+# catches a chain whose tail was removed or extended.
+
+name: Verify receipts
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  crypto-audit:
+    name: Test suite (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ["20", "22"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Run the tests
+        run: npm test
+
+  verify-evidence:
+    name: Verify committed evidence
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Verify the evidence directory
+        run: |
+          if [ -d aegis-evidence ]; then
+            node packages/verifier/verify-cli.mjs --dir aegis-evidence
+          else
+            echo "No aegis-evidence/ directory in this repository; nothing to verify."
+          fi
+      - name: Verify against the anchored head
+        if: ${{ vars.AEGIS_EXPECTED_HEAD != '' }}
+        run: |
+          if [ ! -d aegis-evidence ]; then
+            echo "AEGIS_EXPECTED_HEAD is set but there is no aegis-evidence/ directory to check."
+            exit 1
+          fi
+          node packages/verifier/verify-cli.mjs --dir aegis-evidence --expect-head "${{ vars.AEGIS_EXPECTED_HEAD }}"
