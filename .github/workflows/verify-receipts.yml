@@ -1,9 +1,11 @@
 # AEGIS-Evidence — verify receipt chains on every push and pull request.
 #
-# Two jobs, both offline:
+# Three jobs, all offline:
 #   crypto-audit    runs the test suite on Node 20 and 22
 #   verify-evidence verifies an evidence directory committed to the repository,
 #                   and fails the build on any tampered or truncated chain
+#   docker-image    builds the Dockerfile and verifies a freshly signed chain
+#                   inside the image
 #
 # Nothing here needs a secret. To gate on an anchored head, set the repository
 # variable AEGIS_EXPECTED_HEAD to the 64-character head hash; the check then also
@@ -59,3 +61,24 @@ jobs:
             exit 1
           fi
           node packages/verifier/verify-cli.mjs --dir aegis-evidence --expect-head "${{ vars.AEGIS_EXPECTED_HEAD }}"
+
+  docker-image:
+    name: Docker image builds and verifies a chain
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Sign a small chain on the runner
+        run: |
+          set -e
+          node bin/aegis-sign.mjs init --dir "$RUNNER_TEMP/chain" --agent ci:docker-check
+          node bin/aegis-sign.mjs step --dir "$RUNNER_TEMP/chain" --tool demo_read --input '{"n":1}' --output '{"ok":true}'
+          node bin/aegis-sign.mjs head --dir "$RUNNER_TEMP/chain"
+      - name: Build the image
+        run: docker build -t aegis-evidence:ci .
+      - name: Verifier runs inside the image
+        run: docker run --rm aegis-evidence:ci --help
+      - name: Verify the signed chain inside the image
+        run: docker run --rm -v "$RUNNER_TEMP/chain:/evidence:ro" aegis-evidence:ci --dir /evidence
