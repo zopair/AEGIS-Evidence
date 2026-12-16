@@ -86,6 +86,59 @@ const executePayment = wrapTool('execute_payment', executePaymentImpl, signer); 
 Import from `packages/core/aegis-receipt.mjs`. Zero dependencies, Web Crypto only, runs unchanged in the
 browser and in Node 20+.
 
+## Command line
+
+The library is the primary interface, but a chain can also be kept from a shell. Three small CLIs sit on top of
+the same core, so a chain written by a script is byte-identical to one written in-process.
+
+```bash
+node bin/aegis-sign.mjs init --dir ./evidence --agent ops-desk-01
+node bin/aegis-sign.mjs step --dir ./evidence --tool execute_payment \
+  --input '{"amount":4200,"to":"northwind"}' --output '{"status":"sent"}'
+node packages/verifier/verify-cli.mjs --dir ./evidence
+```
+
+A chain directory holds `chain.json`, the signing key (`agent-key.jwk`, mode 600), and — once you rotate — a
+`manifest.json` that lists the chain files in order, plus `rotations.json` with the certificates that bridge
+them.
+
+### Rotating the key
+
+Rotation is three artefacts, all checkable afterwards: a **rotation receipt** signed by the outgoing key and
+appended to the end of the old chain, a **rotation certificate** that pins the head and sequence number it
+hands over, and a **new chain file** that starts at that head under the new key.
+
+```bash
+node bin/aegis-rotate.mjs rotate --dir ./evidence --reason "90-day rotation"
+node packages/verifier/verify-cli.mjs --dir ./evidence
+```
+
+```text
+  chain.json             3 receipt(s)  steps 1-3
+  chain-001.json         2 receipt(s)  steps 4-5
+  step 3  VALID            aegis_key_rotation        b687108743ff1ff3…
+  key rotated after step 3 · 90-day rotation
+RESULT: VALID — 5/5 verified · chain head 5e4df0883f6de7d7…
+```
+
+The verifier walks the files in order, so the sequence number keeps counting across the boundary and a receipt
+edited in either file is caught at its own step. `node bin/aegis-rotate.mjs check --dir ./evidence` re-verifies
+the certificates on their own.
+
+### RFC 3161 timestamps
+
+Optional, and the only part of the repository that uses the network.
+
+```bash
+node bin/aegis-timestamp.mjs stamp --chain ./evidence/chain.json
+```
+
+The request is built as ASN.1 DER with no dependency. The reply's `messageImprint` is parsed out of the CMS
+structure and compared with the head, which is what proves the token is about this chain. The CMS signature
+itself needs X.509 path validation, so it is checked with `openssl ts -verify` when openssl is installed; when
+it is not, the token is still saved, the imprint is still checked, and the script says the signature was not
+verified instead of implying it was.
+
 ## MCP server
 
 `bin/aegis-mcp-server.mjs` is a standalone Model Context Protocol server over stdio. Zero dependencies, no

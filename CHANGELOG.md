@@ -5,6 +5,45 @@ All notable changes to AEGIS-Evidence are recorded here. The format follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The protocol version (`AEP v0.1`) and the package
 version (`0.1.0`) move together for now.
 
+## [0.3.1] — 2026-12-16
+
+Code release. This tags the repository at the state that contains signed key rotation, RFC 3161 timestamp
+anchoring, the chain-directory model with its `aegis-sign` / `aegis-rotate` / `aegis-timestamp` CLIs, the Docker
+image, and the verification workflow. The full change list is the `[0.3.0]` section below, which was never
+published on its own; 0.3.1 is that work, released.
+
+This is a release of the code itself, not a package publish: the npm package `@zopair/aegis-evidence` stays at
+0.2.2, and no registry was touched for this tag.
+
+### Changed
+- `.github/workflows/verify-receipts.yml` runs on manual dispatch only (`workflow_dispatch`), with no push or
+  pull_request triggers, so no cloud runs start automatically.
+- `package.json` version is 0.3.1.
+
+## [0.3.0] — unreleased
+
+### Added
+- `bin/aegis-sign.mjs`, `bin/aegis-rotate.mjs`, `bin/aegis-timestamp.mjs`: file-level CLIs over the core
+  signer, so a chain can be produced and maintained from a shell instead of from inside the agent process.
+- Chain directories (`packages/core/chaindir.mjs`): a manifest lists the chain files in order, and rotation
+  certificates bridge the boundaries between them. `chainPosition()` reads the tail receipt, or the head and
+  sequence number a rotation handed over.
+- `verifyChainSet()` in the verifier, plus `--dir`, `--chain` and `--rotations` on the CLI: several chain files
+  verify as one continuous sequence across key changes, with the failing step named as usual.
+- RFC 3161 anchoring from the command line. The TimeStampReq is built as ASN.1 DER with no dependency, the
+  token's `messageImprint` is parsed out of the CMS structure and compared with the head, and the CMS signature
+  is checked with `openssl ts -verify` when openssl is installed. Without openssl the token is still saved and
+  the imprint still checked; the script says plainly that the signature was not verified.
+- `tests/e2e-rotation-set.test.mjs` (7 tests) and `tests/e2e-timestamp.test.mjs` (5 tests, offline, against a
+  committed freetsa token).
+- `.github/workflows/verify-receipts.yml`: test suite on Node 20 and 22, then verification of a committed
+  evidence directory, failing the build on tamper and on an anchored-head mismatch.
+- The Dockerfile now serves both entrypoints: the verifier by default, the MCP server with
+  `--entrypoint node`, on Node 20 plus openssl and nothing else.
+
+### Changed
+- The Dockerfile no longer installs anything at run time and runs as a non-root user.
+
 ## [0.2.2] — unreleased
 
 ### Added
