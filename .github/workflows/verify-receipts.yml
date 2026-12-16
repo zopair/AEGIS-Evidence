@@ -1,6 +1,7 @@
-# AEGIS-Evidence — verify receipt chains on every push and pull request.
+# AEGIS-Evidence — verify receipt chains on demand (manual dispatch only).
 #
 # Three jobs, all offline:
+# Manual only: no push or pull_request triggers, so no automatic cloud runs.
 #   crypto-audit    runs the test suite on Node 20 and 22
 #   verify-evidence verifies an evidence directory committed to the repository,
 #                   and fails the build on any tampered or truncated chain
@@ -14,9 +15,6 @@
 name: Verify receipts
 
 on:
-  push:
-    branches: ["**"]
-  pull_request:
   workflow_dispatch:
 
 permissions:
