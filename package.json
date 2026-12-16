@@ -1,6 +1,6 @@
 {
   "name": "@zopair/aegis-evidence",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "description": "AEGIS-Evidence Protocol (AEP v0.1): zero-dependency cryptographic execution receipts for autonomous AI agents. Supports EU AI Act Art. 12 & 14 Record-Keeping Obligations.",
   "keywords": [
     "ai-agents",
@@ -25,14 +25,18 @@
     "./package.json": "./package.json"
   },
   "bin": {
+    "aegis-sign": "./bin/aegis-sign.mjs",
+    "aegis-rotate": "./bin/aegis-rotate.mjs",
+    "aegis-timestamp": "./bin/aegis-timestamp.mjs",
     "aegis-verify": "./packages/verifier/verify-cli.mjs",
     "aegis-mcp-server": "./bin/aegis-mcp-server.mjs"
   },
   "files": [
-    "bin/aegis-mcp-server.mjs",
+    "bin/",
     "packages/core/aegis-receipt.mjs",
     "packages/core/anchor.mjs",
     "packages/core/rotation.mjs",
+    "packages/core/chaindir.mjs",
     "packages/verifier/verify-cli.mjs",
     "spec/AEP-v0.1.md",
     "schema/receipt.schema.json",
@@ -45,7 +49,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "node tests/e2e-audit.test.mjs && node tests/e2e-anchor-rotation.test.mjs && node tests/e2e-salt.test.mjs",
+    "test": "node tests/e2e-audit.test.mjs && node tests/e2e-anchor-rotation.test.mjs && node tests/e2e-salt.test.mjs && node tests/e2e-rotation-set.test.mjs && node tests/e2e-timestamp.test.mjs",
     "test:browser": "node tests/browser-audit.test.mjs",
     "mcp": "node bin/aegis-mcp-server.mjs"
   },
