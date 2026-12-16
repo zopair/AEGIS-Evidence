@@ -24,6 +24,14 @@ records of every agent event (Art. 12), independently verifiable by a human revi
 
 ---
 
+## See it in action
+
+[![AEGIS-Evidence promo: three gold seals chained by filaments of signed receipts](media/aegis-promo-poster.jpg)](media/aegis-promo-16x9.mp4)
+
+A 10 second storyboard demo of signed receipts, the hash chain, key rotation and a tamper caught at step 2. Vertical cut for social: [`media/aegis-promo-9x16.mp4`](media/aegis-promo-9x16.mp4). Both cuts are also attached to the [v0.3.1 release](https://github.com/zopair/AEGIS-Evidence/releases/tag/v0.3.1).
+
+---
+
 ## The problem
 
 An autonomous agent's audit trail is only as trustworthy as the store that holds it. Today that trail is a
