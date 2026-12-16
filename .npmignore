@@ -1,0 +1,3 @@
+# The "files" allowlist in package.json already keeps media/ out of the tarball.
+# This entry is a belt-and-braces guard if that allowlist is ever replaced.
+media/
