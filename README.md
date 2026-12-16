@@ -1,4 +1,5 @@
 # AEGIS-Evidence Protocol (AEP) v0.1
+**Release v0.3.1** - adds signed key rotation, RFC 3161 timestamp anchoring and the chain-directory CLIs. This project is a proof of concept / feasibility demonstration: AEP is evidence infrastructure, not a certification.
 
 [![Spec](https://img.shields.io/badge/spec-AEP%20v0.1.0-d4af37?style=flat-square)](spec/AEP-v0.1.md)
 [![License](https://img.shields.io/badge/license-MIT-d4af37?style=flat-square)](LICENSE)
