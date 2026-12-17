@@ -30,6 +30,34 @@ records of every agent event (Art. 12), independently verifiable by a human revi
 
 A 10 second storyboard demo of signed receipts, the hash chain, key rotation and a tamper caught at step 2. Vertical cut for social: [`media/aegis-promo-9x16.mp4`](media/aegis-promo-9x16.mp4). Both cuts are also attached to the [v0.3.1 release](https://github.com/zopair/AEGIS-Evidence/releases/tag/v0.3.1).
 
+### Independently verify the execution evidence
+
+The promotional clip above is a storyboard. For a technical check, use the separate
+[**browser-verifiable proof snapshot**](https://zopair.github.io/AEGIS-Evidence/proof/):
+it loads an exported four-receipt chain and verifies its signatures and links locally
+with Web Crypto. It is a fixed snapshot, not a live agent session; no backend or telemetry
+is involved.
+
+To reproduce fresh tool activity instead of inspecting that snapshot, run the real-fetch
+adapter locally:
+
+```bash
+node integrations/mcp-fetch-browser-audit.mjs
+```
+
+This performs live HTTPS fetches, records signed receipts for the response metadata and
+body hashes, then verifies the resulting chain. The browser adapter requires an existing
+Playwright/Puppeteer page object; the standalone command exercises the fetch path only.
+
+The Ollama walkthrough is a different demonstration: its tool executions and evidence
+operations are real, but its model responses are scripted unless you configure a real
+Ollama endpoint. See [the run notes](docs/OLLAMA-AUDIT-DEMO.md) before treating it as
+a model-backed agent demonstration.
+
+[Source: fetch/browser adapter](integrations/mcp-fetch-browser-audit.mjs) ·
+[Proof page source](docs/proof/index.html) ·
+[Ollama demo limitations](docs/OLLAMA-AUDIT-DEMO.md)
+
 ---
 
 ## The problem
